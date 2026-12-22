@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating roof designer</title>
+<meta name="description" content="Single-deck pontoon floating roof design calculator (offline).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--sf:light-dark(#fff,#271d19);--sf2:light-dark(#fff4f0,#221915);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5e5450,#b9aaa3);--line:light-dark(#efcfc6,#3a2d27);--teal:light-dark(#0d7680,#45b5bf);--cl:light-dark(#990f3d,#ec6f95);--warn:light-dark(#9a6200,#e6b04a);--okbg:light-dark(#dff1f2,#16343a);--badbg:light-dark(#f8dbe4,#43182a);--warnbg:light-dark(#fbecd2,#3d2e10);--in:light-dark(#fffdfc,#1f1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--teal);background:var(--sf);color:var(--teal);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cl);outline-offset:2px}
+.scroll{overflow-x:auto}
+.ok,.bad,.warn{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--teal)}.bad{background:var(--badbg);color:var(--cl)}.warn{background:var(--warnbg);color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff}
+header .w{max-width:1440px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,42px)}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+header p.dev{font-weight:600;opacity:1}
+header .acts{display:flex;flex-wrap:wrap;gap:8px}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+header button.pri{background:#fff;color:#0d7680;border-color:#fff}
+</style>
+<header><div class="w">
+ <div><h1>Floating roof designer</h1><p>Single-deck pontoon roof · API 650 Annex C (external) or Annex H (internal) flotation, deck membrane, pontoon stress and buckling, IS 800:2007 support legs</p><p class="dev">Developed by: AY</p></div>
+ <div class="acts">
+  <button id="bReset" type="button">Load PDF example</button>
+  <button id="bLoad" type="button">Open project</button>
+  <button id="bSave" type="button">Save project</button>
+  <button id="bTxt" type="button">Download Word report</button>
+  <button id="bPrint" class="pri" type="button">Print / Save PDF</button>
+ </div>
+</div></header>
+
+<style>
+main{max-width:1440px;margin:auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{order:0}}
+aside{background:var(--sf);border-radius:14px;padding:6px 0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:980px){aside{position:static;max-height:none}}
+aside .hd{padding:10px 16px 4px;font-size:13px;color:var(--mut)}
+details.g{border-top:1px solid var(--line)}
+details.g>summary{list-style:none;padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+details.g>summary::after{content:"+";font-size:20px;color:var(--teal)}details.g[open]>summary::after{content:"–"}
+details.g .gd{font-size:13px;color:var(--mut);padding:0 16px 8px;margin-top:-6px}
+.f{padding:7px 16px;display:grid;grid-template-columns:minmax(0,1fr) 112px 46px;gap:4px 8px;align-items:center}
+.f label{font-size:14px;line-height:1.25}
+.f input{width:100%;font:16px "Libre Franklin",sans-serif;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);text-align:right;min-height:40px}
+.f input[aria-invalid=true]{border-color:var(--cl);border-width:2px}button:disabled{opacity:.5;cursor:not-allowed}
+.f input.key{border-color:var(--teal);border-width:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 16px 4px}.modes button{padding:6px 8px}.modes button[aria-pressed=true]{background:var(--teal);color:#fff}
+.f select{grid-column:2/4;width:100%;font:15px "Libre Franklin",sans-serif;padding:8px;border:2px solid var(--teal);border-radius:8px;background:var(--in);color:var(--ink);min-height:40px}
+.f select:focus-visible{outline:3px solid var(--cl);outline-offset:2px}
+.f .st{grid-column:1/-1;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}.f .st button{min-height:32px;padding:3px 10px;font-size:13px}.f.mine input{border-color:var(--warn);border-width:2px}
+.ess{border-top:1px solid var(--line);padding:8px 0}.ess h3{font-size:16px;padding:6px 16px}
+#dsT{padding:8px 16px 12px;font-size:14px}#rest>summary{list-style:none;padding:12px 16px;font-weight:800;border-top:1px solid var(--line);min-height:44px;color:var(--teal);cursor:pointer}#rest>summary::after{content:" +"}#rest[open]>summary::after{content:" –"}
+.f .u{font-size:13px;color:var(--mut)}
+.f .hint{grid-column:1/-1;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mut)}
+.f .hint button{min-height:32px;padding:3px 10px;font-size:13px}
+</style>
+<main>
+<aside aria-label="Inputs">
+ <div class="modes" role="group" aria-label="How to work"><button type="button" data-mode="auto">Design for me</button><button type="button" data-mode="manual">Check my sizes</button></div>
+ <div class="hd" id="modeT"></div>
+ <div id="inputs"></div>
+</aside>
+
+<div id="right">
+<style>
+.sk{background:var(--sf);border-radius:14px;padding:16px 16px 10px}
+.sk .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.sk h2{font-size:clamp(22px,2.6vw,30px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 12px;font-size:14px;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+#sketch{width:100%;height:auto;display:block;margin-top:8px}
+#sketch text{font-family:"Libre Franklin",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--sf2);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<section class="sk" aria-labelledby="skT">
+ <div class="top">
+  <h2 id="skT">Pontoon cross-section</h2>
+  <div class="chips" role="group" aria-label="Product level shown">
+   <button type="button" data-lv="hA3" aria-pressed="true">Normal</button>
+   <button type="button" data-lv="hB3" aria-pressed="false">Rain on roof</button>
+   <button type="button" data-lv="hC3" aria-pressed="false">2 compartments punctured</button>
+  </div>
+ </div>
+ <svg id="sketch" viewBox="0 0 1000 420" role="img" aria-label="Dimensioned pontoon cross-section"></svg>
+ <div class="note" id="skNote"></div>
+ <div class="kpis" id="kpis"></div>
+</section>
+
+<style>
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;margin:18px 0 0;padding-bottom:2px}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);padding:10px 11px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--sf);color:var(--teal)}
+.panel{background:var(--sf);border-radius:0 14px 14px 14px;padding:18px}
+.panel h3{font-size:20px;margin:18px 0 8px}.panel h3:first-child{margin-top:0}
+.panel p{margin:6px 0 10px;max-width:75ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+td.s{color:var(--mut);white-space:nowrap}td.r{font-size:13px;color:var(--mut)}
+tr.cur td{background:var(--sf2)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.chk{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--sf2);border-radius:10px;padding:10px 12px}
+.chk div{font-size:14px;flex:1 1 60%}.chk>span{white-space:normal;text-align:center}.chk small{display:block;color:var(--mut);font-size:13px}
+.sz{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:6px}
+.szc{border:1px solid var(--line);border-radius:12px;padding:12px}
+.szc h4{margin:0 0 6px;font-size:16px}
+.szc .v{font-size:30px;font-weight:800;line-height:1.1}
+.szc .v small{font-size:14px;color:var(--mut);font-weight:500}
+.bars .row{display:grid;grid-template-columns:46px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.bars .tr{background:var(--sf2);border-radius:4px;height:14px;position:relative}
+.bars .fl{height:100%;border-radius:4px;background:var(--teal)}
+.bars .fl.x{background:var(--cl)}
+.bars .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.bars .row.cur{font-weight:800}
+#ringT input{width:110px;font:16px "Libre Franklin",sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);text-align:right}
+#ringT button{min-height:36px;padding:3px 10px}
+textarea{width:100%;min-height:160px;font:14px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);padding:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+</style>
+<nav class="tabs" id="tabs" aria-label="Calculation sheets"></nav>
+<section class="panel" id="panel" aria-live="polite"></section>
+
+<style>
+dialog{border:0;border-radius:14px;max-width:640px;width:calc(100% - 32px);background:var(--sf);color:var(--ink);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<dialog id="dlg"><h3 id="dlgT">Open project</h3><p class="note" id="dlgP">Choose a saved project .json file, or paste project text.</p>
+ <textarea id="dlgX" aria-label="Project text"></textarea>
+ <input type="file" id="dlgF" accept=".json,application/json,text/plain" aria-label="Project file">
+ <div class="row"><button type="button" id="dlgC">Close</button><button type="button" class="pri" id="dlgO">Open</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+<section id="printAll" aria-hidden="true"></section>
+<style>
+#printAll{display:none}
+@media print{
+ @page{size:A4;margin:14mm;@bottom-right{content:"Developed by: AY";font:9pt Arial,sans-serif;color:#444}@bottom-left{content:"Page " counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#444}}
+ body{background:#fff;color:#000;font-size:11pt}
+ header .acts,aside,nav.tabs,.chips,#panel,dialog,#toast,button{display:none!important}
+ header{background:#fff;color:#000;border-bottom:2px solid #0d7680}header .w{padding:0 0 8px}header h1{color:#0d7680}
+ main{display:block;padding:0}.sk,.panel{background:#fff;padding:0}
+ header,.sk,main>#right>*:not(#printAll){display:none!important}#printAll{display:block}
+ .kpi,.chk,.szc,.bars .tr{background:#fff;border:1px solid #ccc}
+ table{font-size:9.5pt}td,th{padding:3px 5px}.bars .row{font-size:8pt;padding:0}.bars .tr{height:8px}
+ .stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;padding:3px 5px}.stack td::before{content:none}
+ textarea{display:none}
+ #printAll .rep{max-width:none;padding-right:2px}#printAll .rep h2{background:none;color:#0d7680;border-bottom:2px solid #0d7680;padding:4px 0}
+}
+</style>
+</div>
+</main>
+
+<script>
+{
+/* ---------- input definitions ---------- */
+const G=[
+ {t:"Step 1 · Design basis",d:"Process and code data",open:1,f:[
+  ["annex","Design basis: 0 = Annex C external roof, 1 = Annex H internal roof","",0],["D","Tank diameter (ID)","mm",65000],["m_prod","SG of stored product","",0.85],["m_api","Design SG (API 650)","",0.7],["m_test","SG of test water","",1],["rain","Rain or water on deck (Annex C 250 mm; Annex H fire water, 0 = none)","mm",254],["rho_w","Rain water density","t/m³",1]]},
+ {t:"Step 2 · Trial main dimensions",d:"The sizes being checked (bold boxes)",open:1,f:[
+  ["gap","Rim space, shell to outer rim","mm",200],["pw","Pontoon width","mm",4250,1],["hor","Outer rim height","mm",1100,1],["hir","Inner rim height","mm",460,1],["n","No. of bulkheads","nos",56,1],["H","Bottom slope height","mm",400],["hdk","Deck height above bottom of inner rim","mm",0]]},
+ {t:"Step 3 · Roof weights",d:"Weight to be floated",open:1,f:[
+  ["Wp","Pontoon weight","kg",175000],["Wd","Deck weight","kg",150000],["Wf_test","Roof weight in the water test (not less than pontoon + deck)","t",325],["wmar","Margin added to calculated weight, automatic design only","%",20],["fric","Annex H: seal friction, fraction of 2 × dead weight","",0.03],["lf1","Annex H: uniform live load on supports (0.6, or 0.24 with auto drains)","kPa",0.6],["lf2","Two-men point load over 0.1 m²","kN",2.2],["pfe","Annex H: external design pressure (min 0.24)","kPa",0.24],["psi","Annex H: factor on the smaller of live load and pressure","",0]]},
+ {t:"Step 4 · Sizing criteria",d:"Company or project rules, not API 650 values",open:0,f:[
+  ["zr","Allowable submergence / rim height","",0.95],["zrw","Allowable submergence / rim height, all water-test cases (0 = same as above)","",0],["sagL","Rain level for rim heights: 0 = flat deck (conservative), 1 = with deck sag","",0],["zinc","Rounding step for sizes","mm",50],["zamax","Longest compartment allowed at outer rim (project rule)","m",5.5],["zamin","Shortest compartment allowed at outer rim (project rule)","m",2],["zmult","Bulkheads rounded to multiple of","",4],["slope","Flattest top plate slope for drainage, 1 : (project rule)","",60]]},
+ {t:"Step 5 · Detail design data",d:"Stability, stress, tilting detail, drawing",open:0,f:[
+  ["tor","Outer rim thickness","mm",16],["tir","Inner rim thickness","mm",20],["tpb","Bottom plate thickness","mm",8],["tpt","Top plate thickness","mm",6],["tbh","Bulkhead thickness","mm",6],["tdc","Deck thickness, corroded","mm",5],["tdu","Deck thickness, uncorroded","mm",6],["Rc","Radius of pontoon at CG (0 = calculated)","mm",0],["Ixx","Ixx of pontoon section (0 = calculated from the effective section)","cm⁴",0],["Iyy","Iyy of pontoon section (0 = calculated)","cm⁴",0],["bfs","Buckling safety factor","",1.67],["csn","Ring stress: circumferential stiffeners on each of top and bottom plate","nos",3],["csa","Ring stress: area of one circumferential stiffener","cm²",8.66],["csI","Ixx calc: Ig of one stiffener angle","cm⁴",45.7],["csy","Ixx calc: stiffener CG distance from plate","cm",5.44],["csh","Ring stiffener depth from plate","mm",75],["nfr","Radial frames in each compartment (braced angles between bulkheads)","nos",1],["fA","Radial frame angle: area","cm²",8.66],["frr","Radial frame angle: least radius of gyration","cm",1.46],["frFix","Radial frame angle ends for IS 800:2007 Table 12: 0 = hinged, 1 = fixed (between = interpolated)","",0],["fbt","Radial frame angle (b1 + b2)/2t (0 = from the angle size)","",0],["fpb","Allowable bending stress of plates and stiffeners / yield","",0.66],["afx","Ring stress: other fully effective area (corner strips etc.)","cm²",0],["rca","Corrosion allowance on pontoon top and bottom plates (corroded checks)","mm",0],["rcaR","Corrosion allowance on rims (0 = same as plates)","mm",0],["fyr","Yield stress of pontoon plates","MPa",250],["pcs","Allowable pontoon compressive stress / yield, rain or water on deck (AISI S100-16: 1/Ω = 1/1.80)","",0.556],["pcp","Allowable pontoon compressive stress / yield, punctured case","",0.556],["nu","Poisson's ratio","",0.3],["dpo","Pontoon depth at outer rim","mm",535],["rise","Top plate rise","mm",75],["proj","Outer rim projection above top","mm",165],["lip","Bottom plate projection","mm",150],["angl","Rim angle leg","mm",100],["clr","Fit-up clearance at inner rim","mm",0],["E","Young's modulus","kg/cm²",2.1e6],["fall","Allowable tensile stress","kg/cm²",1500],["je","Joint efficiency","",0.35],["edge","Deck edge for deck stress: 0 = elastic pontoon, 1 = rigid, 2 = larger stress of the two (conservative)","",0],["live","Annex C: live load on supports (1.2 kPa)","kg/m²",122]]},
+ {t:"Step 5a · Uneven rain and landed roof",d:"Loads beyond the basic API 650 flotation cases",open:0,f:[
+  ["uf","Uneven rain: share of deck covered, on one side","",0.5],["lade","Ladder load: distance from roof centre","m",0],["rland","Water held on deck with roof on its legs (0 = live load only)","mm",250],["tmin","Minimum plate thickness, without corrosion allowance","mm",4.8]]},
+ {t:"Step 5b · Weight data",d:"For the calculated pontoon and deck weight",open:0,f:[
+  ["rho_s","Steel density","kg/m³",7850],["ovl","Plate overlap factor","",1.025],["st1n","Ring stiffeners: total number of rings","nos",6],["st1w","Ring stiffeners: weight","kg/m",8.9],["st2w","Radial frame angles: weight","kg/m",6.8],["rimw","Rim angle weight","kg/m",12.1],["slvw","Sleeve pipe weight (4\" Sch 80)","kg/m",22.32],["slvL","Sleeve length","m",1.25],["pmisc","Pontoon appurtenances allowance","kg",0],["dmisc","Deck appurtenances allowance","kg",0],["sealw","Rim seal and accessories","kg/m",0],["foamH","Foam dam height","mm",0],["foamT","Foam dam thickness","mm",0],["foamO","Foam dam distance in from outer rim","mm",0],["padP","Pad plates, pontoon","kg",0],["padD","Pad plates, deck","kg",0],["drainW","Roof drain carried by roof","kg",0],["ladW","Rolling ladder (half ladder + full track)","kg",0],["liveA","Allowance for 2 persons, added to each of pontoon and deck","kg",0]]},
+ {t:"Step 6 · Support legs",d:"Pipe and leg data (ring layout is on the Supports tab)",open:0,f:[
+  ["pA","Leg pipe area (3\" Sch 80)","cm²",19.458],["prg","Leg radius of gyration","mm",28.85],["clear","Leg clearance below roof","mm",1800],["slD","Deck: sleeve height above","mm",850],["slP","Pontoon: sleeve height above","mm",150],["kf","Effective length factor (IS 800:2007 Table 11: 2.0 = fixed at one end, free at the other)","",2],["gm0","Partial safety factor γm0 in fcd (IS 800:2007 7.1.2.1, Table 5)","",1.1],["lga","Leg pipe imperfection factor α (IS 800:2007 Table 7: 0.34 class b cold formed, 0.21 class a hot rolled)","",0.34],["slm","Maximum slenderness k·L/r","",180],["pOD","Leg pipe outside diameter (nominal if calculated below)","mm",88.9],["pAuto","Leg pipe: 1 = calculate A and r from OD, wall, corrosion, mill tolerance; 0 = use the A and r entered","",0],["pT","Leg pipe wall thickness","mm",7.62],["pCA","Leg pipe corrosion allowance, outside","mm",0.5],["pMT","Leg pipe mill tolerance","%",12.5],["pecc","Leg load eccentricity (for bending)","mm",10],["fbf","Allowable bending stress / yield (IS 800: 0.66)","",0.66],["pinD","Pin diameter (0 = not checked)","mm",32],["pinCA","Pin corrosion allowance on diameter","mm",3],["pinN","Pin shear planes","nos",2],["pinF","Allowable shear stress / yield","",0.4],["pinFy","Pin yield stress","MPa",250],["fy","Yield stress of pipe","MPa",250],["Es","E for IS 800","MPa",200000],["conv","MPa to kg/cm²","",10.2],["lsMax","Suggested layout: max leg spacing (radial and around ring)","m",5],["laMax","Suggested layout: max roof area per leg","m²",30],["lcMin","Suggested layout: min legs on centre ring","nos",3]]}
+];
+const DEF={};G.forEach(g=>g.f.forEach(f=>DEF[f[0]]=f[3]));
+const DEFR=[[2500,3],[7300,9],[12100,15],[16900,21],[21700,27],[26500,27],[28850,28],[31200,28]];
+const KEY="frd-project-v3";
+/* older projects: drop removed inputs and the example's fixed Ixx, Rc and Iyy limits */
+const mig=v=>{const o={...DEF,...v};if(o.Ixx===791532)o.Ixx=0;if(o.Rc===30247)o.Rc=0;Object.keys(o).forEach(k=>{if(!(k in DEF))delete o[k]});return o};
+const migL=l=>Object.fromEntries(Object.entries(l||{}).filter(([k])=>k in DEF));
+let S={v:{...DEF},rings:DEFR.map(r=>r.slice()),lv:"hA3",info:{},mode:"auto",lock:{},ringLock:false};S.v.rca=1;S.v.rain=250;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.v)S={v:mig(s.v),rings:s.rings||S.rings,lv:s.lv||"hA3",info:s.info||{},mode:s.mode||"manual",lock:migL(s.lock),ringLock:!!s.ringLock}}catch(e){}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PI=Math.PI,sq=x=>x*x,ceil=(x,m)=>Math.ceil(x/m-1e-12)*m,floor=(x,m)=>Math.floor(x/m+1e-12)*m;
+const fmt=(v,dp=1)=>typeof v!=="number"?v:!isFinite(v)?"—":v.toLocaleString("en-IN",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const cls=s=>/\bNOT\b|exceeds|\bToo (many|flat|short)\b|\bbelow\b|differs|^CHECK$|INCREASE ITER|no n passes|none in table|Above full/i.test(s)?"bad":/marginal|odd number|Use critical/i.test(s)?"warn":"ok";
+const badge=s=>`<span class="${cls(s)}">${esc(s)}</span>`;
+const st3=(pr,mn,rc)=>pr>=rc?"OK":pr>=mn?"OK - marginal":"NOT OK - increase";
+
+/* ---------- deck membrane solver (Föppl large deflection, tension-only plate), kg and cm ---------- */
+const DKC=new Map();
+function deckSolve(q){
+ const key=JSON.stringify(q);if(DKC.has(key))return DKC.get(key);if(DKC.size>400)DKC.clear();
+ const {a,r,t,E,nu,m,W,wd,Vw,gw,Vp,kE,flood}=q,n=120,d=a/n,PI=Math.PI,Ad=PI*a*a;
+ const R=new Float64Array(n+1),p=new Float64Array(n+1),s=new Float64Array(n+1),N=new Float64Array(n+1);let w=new Float64Array(n+1);
+ for(let i=0;i<=n;i++)R[i]=i*d;
+ const vol=g=>{let S=0;for(let i=0;i<=n;i++)S+=(i===0||i===n?.5:1)*g(i)*R[i];return 2*PI*S*d};
+ const level=(V,slope,off)=>{ // level z so that off + slope*z + 2π∫max(0,z+w)r dr = V (z from deck edge)
+  const f=z=>off+slope*z+vol(i=>Math.max(0,z+w[i]))-V;const V0=vol(i=>w[i]);let z=(V-off-V0)/(slope+Ad);let mn=Infinity;for(let i=0;i<=n;i++)mn=Math.min(mn,w[i]);if(z+mn>=-1e-9)return z;
+  let lo=-1e4,hi=1e4;for(let k=0;k<70;k++){const c=(lo+hi)/2;f(c)>0?hi=c:lo=c}return(lo+hi)/2};
+ const rigid=!(kE>0);const H=[];let rw=a,hE=0,Np=0,L=0,hw=0,om=.6,last=Infinity,it=0,ok=false;
+ for(;it<300;it++){
+  if(flood){for(let i=0;i<=n;i++)p[i]=wd-m*t}
+  else{hw=Vw>0?level(Vw,0,0):-1e9;L=level((W+gw*Vw)/m,PI*(r*r-a*a),Vp);for(let i=0;i<=n;i++)p[i]=wd+(Vw>0?gw*Math.max(0,hw+w[i]):0)-m*Math.max(0,L+w[i])}
+  let Q=0,mx=0;s[0]=p[0]/2;for(let i=1;i<=n;i++){Q+=(p[i]*R[i]+p[i-1]*R[i-1])*d/2;s[i]=Q/(R[i]*R[i]);mx=Math.max(mx,Math.abs(s[i]))}
+  const wn=new Float64Array(n+1);
+  if(mx>1e-9){ // shoot on the centre tension; plate that would go into hoop compression wrinkles (hoop force = 0)
+   const c=E*t/2,ap=.4*Math.cbrt(E*t*4*mx*mx*a*a);let lo=ap*.02,hi=ap*6;
+   const run=N0=>{let y=N0,z=0,tw=n+1,psi=0,I=0;N[0]=N0;const f=(r,y,z,s)=>-3*z/r-c*s*s/(y*y);
+    for(let i=0;i<n;i++){const r0=R[i],s0=s[i],s1=s[i+1],sm=(s0+s1)/2,dn=c*s0*s0/(N0*N0);
+     if(tw<=n){const g0=s[i]*r0*r0/psi,g1=s1*R[i+1]*R[i+1]/psi;I+=d/2*(psi/(E*t)*(1/r0+1/R[i+1])-(g0*g0+g1*g1)/2);N[i+1]=psi/R[i+1];continue}
+     let y1,z1;if(i===0){y1=N0-dn*d*d/8;z1=-dn*d/4}
+     else{const k1=z,l1=f(r0,y,z,s0),y2=y+d/2*k1,z2=z+d/2*l1;if(y2<=0)return -1;const l2=f(r0+d/2,y2,z2,sm),y3=y+d/2*z2,z3=z+d/2*l2;if(y3<=0)return -1;const l3=f(r0+d/2,y3,z3,sm),y4=y+d*z3,z4=z+d*l3;if(y4<=0)return -1;const l4=f(R[i+1],y4,z4,s1);y1=y+d/6*(z+2*z2+2*z3+z4);z1=z+d/6*(l1+2*l2+2*l3+l4)}
+     if(!(y1>0))return -1;
+     if(!rigid&&y1+R[i+1]*z1<=0&&i>1){tw=i;psi=y*r0;I=-nu*psi/(E*t);rw=r0;const g0=s0*r0*r0/psi,g1=s1*R[i+1]*R[i+1]/psi;I+=d/2*(psi/(E*t)*(1/r0+1/R[i+1])-(g0*g0+g1*g1)/2);N[i+1]=psi/R[i+1];continue}
+     y=y1;z=z1;N[i+1]=y}
+    if(tw>n){rw=a;hE=(y+a*z)/t;return a*(y+a*z-nu*y)/(E*t)+kE*a*y/(E*t)}
+    hE=0;return I+kE*psi/(E*t)};
+   if(Np>0){if(run(Np*.85)<=0)lo=Np*.85;if(run(Np*1.15)>0)hi=Np*1.15}for(let k=0;k<30;k++){const c_=(lo+hi)/2;run(c_)>0?hi=c_:lo=c_}run(hi);Np=hi;
+   for(let i=n-1;i>=0;i--)wn[i]=wn[i+1]+d/2*(s[i]*R[i]/N[i]+s[i+1]*R[i+1]/N[i+1])}
+  let res=0;for(let i=0;i<=n;i++)res=Math.max(res,Math.abs(wn[i]-w[i]));
+  if(res<1e-5||flood){w=wn;ok=true;break}
+  // Anderson-accelerated fixed point on the deflected shape
+  const g=new Float64Array(n+1);for(let i=0;i<=n;i++)g[i]=wn[i]-w[i];
+  if(res>last*4){H.length=0;om=Math.max(.05,om*.5)}last=Math.min(last,res);
+  H.push([w.slice(),g]);if(H.length>6)H.shift();const K=H.length-1,nx=new Float64Array(n+1),th=new Array(K).fill(0);
+  if(K>0){const D=H.slice(0,K).map(h=>g.map((x,i)=>x-h[1][i])),M=D.map((x,a_)=>[...D.map((y,b_)=>x.reduce((s_,z,i)=>s_+z*y[i],0)*(a_===b_?1+1e-10:1)),x.reduce((s_,z,i)=>s_+z*g[i],0)]);
+   for(let a_=0;a_<K;a_++){if(Math.abs(M[a_][a_])<1e-300)continue;for(let b_=0;b_<K;b_++)if(b_!==a_){const f=M[b_][a_]/M[a_][a_];for(let c_=a_;c_<=K;c_++)M[b_][c_]-=f*M[a_][c_]}}
+   for(let a_=0;a_<K;a_++)th[a_]=Math.abs(M[a_][a_])<1e-300?0:M[a_][K]/M[a_][a_]}
+  for(let i=0;i<=n;i++){let x=w[i],y=g[i];for(let a_=0;a_<K;a_++){x-=th[a_]*(w[i]-H[a_][0][i]);y-=th[a_]*(g[i]-H[a_][1][i])}nx[i]=x+om*y}
+  w=nx}
+ let sm=0;for(let i=0;i<=n;i++)sm=Math.max(sm,N[i]);
+ const shE=hE,vd=vol(i=>w[i]),Qa=s[n]*a*a;
+ const o={rw:rw/a,ok,it,b:w[0],L,hw,Ne:N[n],sb:N[n]/t,sc:N[0]/t,smax:sm/t,shE,vf:w[0]?vd/(Ad*w[0]):0,vd,pc:p[0],pe:p[n],pm:2*Qa/(a*a),V:Qa/a,
+  bal:flood?0:(m*(PI*(r*r-a*a)*L+Vp+vol(i=>Math.max(0,L+w[i])))-(W+gw*Vw))};
+ DKC.set(key,o);return o}
+/* ---------- input checks ---------- */
+function validate(v,rings){
+ const e=[],L=Object.fromEntries(G.flatMap(g=>g.f.map(f=>[f[0],f[1]]))),pos=k=>{if(!(v[k]>0))e.push(`${L[k]}: must be greater than 0`)},nn=k=>{if(!(v[k]>=0))e.push(`${L[k]}: cannot be negative`)};
+ for(const k in L)if(typeof v[k]!=="number"||!isFinite(v[k]))e.push(`${L[k]}: enter a number`);
+ if(e.length)return e;
+ ["D","pw","hor","hir","m_prod","m_api","m_test","rho_w","Wp","Wd","Wf_test","tor","tir","tpb","tpt","tbh","tdc","tdu","dpo","E","fall","je","bfs","fyr","zr","zinc","zamax","zamin","zmult","pA","prg","pOD","pT","kf","gm0","fy","Es","conv","rho_s","ovl","fbf","pcs","pcp","slm","csh","fA","frr","fpb","st1w","st2w","lsMax","laMax","tmin"].forEach(pos);
+ ["uf","lade","rland","wmar","gap","H","hdk","rain","csn","csa","csI","csy","nfr","rca","rcaR","fric","lf1","lf2","pfe","psi","live","Ixx","Iyy","Rc","zrw","afx","pecc","lga","frFix","fbt","pinD","pinCA","pCA","pMT","clear","slD","slP","rise","proj","lip","clr"].forEach(nn);
+ const r=v.D/2-v.gap;
+ if(v.pw>=r)e.push("Pontoon width must be less than the roof radius");
+ if(!Number.isInteger(v.n)||v.n<5)e.push("No. of bulkheads must be a whole number of at least 5");
+ if(!Number.isInteger(v.nfr))e.push("Number of radial frames must be a whole number");
+ if(!Number.isInteger(v.csn))e.push("Number of circumferential stiffeners must be a whole number");
+ if(v.tdc>v.tdu)e.push("Corroded deck thickness is more than the uncorroded thickness");
+ if(v.hdk>=v.hir)e.push("Deck height above bottom of inner rim must be less than the inner rim height");
+ if(v.H>=v.hor)e.push("Bottom slope height must be less than the outer rim height");
+ if(v.rca>=Math.min(v.tpt,v.tpb))e.push("Corrosion allowance uses up the pontoon top or bottom plate");
+ if((v.rcaR>0?v.rcaR:v.rca)>=Math.min(v.tor,v.tir))e.push("Corrosion allowance uses up a rim plate");
+ if(v.wmar>100)e.push("Margin added to calculated weight: enter a value from 0 to 100%");
+ if(v.uf>1)e.push("Uneven rain: share of deck covered cannot be more than 1");if(v.lade*1000>v.D/2)e.push("Ladder load: distance from centre is outside the roof");
+ if(v.je>1)e.push("Joint efficiency cannot be more than 1");if(v.bfs<1)e.push("Buckling safety factor cannot be less than 1");
+ if(v.zr>1||v.zrw>1)e.push("Allowable submergence cannot be more than 1");if(!(v.nu>=0&&v.nu<0.5))e.push("Poisson's ratio must be from 0 to below 0.5");
+ if(+v.pAuto&&v.pOD-2*v.pCA<=v.pOD-2*v.pT*(1-v.pMT/100))e.push("Leg pipe has no wall left after corrosion and mill tolerance");
+ rings.forEach((g,i)=>{if(!(+g[0]>0&&+g[0]<r))e.push(`Support ring ${i+1}: radius must be between 0 and the outer rim radius (${Math.round(r)} mm)`);if(!Number.isInteger(+g[1])||+g[1]<1)e.push(`Support ring ${i+1}: legs must be a whole number of at least 1`)});
+ return e}
+/* ---------- local plate, stiffener and radial frame checks (kg, cm) ---------- */
+/* clamped rectangular plate, uniform load (Roark): edge stress b1·q·b²/t², deflection al·q·b⁴/(E·t³) */
+const RK=[[1,.3078,.0138],[1.2,.3834,.0188],[1.4,.4356,.0226],[1.6,.468,.0251],[1.8,.4872,.0267],[2,.4974,.0277],[1e9,.5,.0284]];
+const rk=x=>{x=Math.max(1,x);if(x>=2)return[.5,.0284];const i=RK.findIndex(r=>r[0]>x),a=RK[i-1],b=RK[i],f=(x-a[0])/(b[0]-a[0]);return[a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2])]};
+/* angle length in one radial frame: two chords, posts and diagonals (m) */
+const frL=v=>{const np=v.csn+1,d=(v.H+v.dpo+v.hir)/2,b=v.pw/np;return(2*v.pw+v.csn*d+np*Math.hypot(b,d))/1000};
+/* IS 800:2007 7.1.2.1: design compressive stress from the non-dimensional slenderness lb, imperfection factor al (Table 7), gm = γm0 */
+const fcdF=(lb,fy,al,gm)=>{const p=.5*(1+al*(lb-.2)+lb*lb);return Math.min(1,1/(p+Math.sqrt(Math.max(0,p*p-lb*lb))))*fy/gm};
+/* IS 800:2007 11.3.1: permissible compressive stress fac = 0.60·fcd, from k·L/r */
+const sacF=(lam,fy,Es,al,gm)=>.6*fcdF(Math.sqrt(fy*lam*lam/(PI*PI*Es)),fy,al??0.49,gm??1.1);
+/* IS 800:2007 7.5.1.2 and Table 12: single angle loaded through one leg (2 or more bolts, or welded); fixity 0 = hinged, 1 = fixed */
+const frAl=(v,L)=>{const a=ANG.find(x=>Math.abs(x[2]-v.fA)<.02&&Math.abs(x[5]-v.frr)<.02),bt=v.fbt>0?v.fbt:a?a[1]/parseFloat(a[0].split("×")[2]):12.5,ep=Math.sqrt(250/v.fyr),c=ep*Math.sqrt(PI*PI*v.Es/250),lv=L/v.frr/c,lp=bt/c,le=k=>Math.sqrt(k[0]+k[1]*lv*lv+k[2]*lp*lp),lh=le([.70,.60,5]),lf=le([.20,.35,20]),fx=Math.min(1,Math.max(0,v.frFix||0)),lE=lh+fx*(lf-lh);return{al:.6*fcdF(lE,v.fyr,.49,v.gm0??1.1),lE,bt}};
+/* radial frame as a pin-jointed truss on the two rims, solved for both directions of the diagonals (kg, cm) */
+function frameTruss(v,s,cases){
+ const n=v.csn+1,W=v.pw/10,H=v.H/10,yo=(v.H+v.dpo)/10,yi=(v.H+v.hir)/10,n1=n+1,X=[],bp=W/n,D=4*n1;for(let k=0;k<2;k++)for(let i=0;i<=n;i++)X.push([i*bp,k?yo+(yi-yo)*i/n:H*i/n]);
+ const best={chord:{F:0},diag:{F:0},post:{F:0}};
+ for(const flip of [false,true]){
+  const el=[];for(let i=0;i<n;i++)el.push(["chord",i,i+1],["chord",n1+i,n1+i+1]);for(let i=0;i<=n;i++)el.push([i>0&&i<n?"post":"rim",i,n1+i]);for(let i=0;i<n;i++)el.push((i<n/2)!==flip?["diag",i,n1+i+1]:["diag",n1+i,i+1]);
+  const K=Array.from({length:D},()=>new Float64Array(D+cases.length)),G=el.map(([t,i,j])=>{const dx=X[j][0]-X[i][0],dy=X[j][1]-X[i][1],L=Math.hypot(dx,dy),g=[-dx/L,-dy/L,dx/L,dy/L],ix=[2*i,2*i+1,2*j,2*j+1],k=1/L;for(let a=0;a<4;a++)for(let b=0;b<4;b++)K[ix[a]][ix[b]]+=k*g[a]*g[b];return{t,ix,g,k,L}});
+  cases.forEach((c,q)=>{for(let i=0;i<=n;i++){const w=s*bp*(i&&i<n?1:.5),x=X[i][0]/W,lv=c.yo+(c.yi-c.yo)*x;K[2*i+1][D+q]+=((c.landed?0:Math.max(0,c.m*(lv-X[i][1])))-c.wb)*w;K[2*(n1+i)+1][D+q]-=c.wt*w}});
+  for(const d of [0,1,2*n+1]){for(let j=0;j<D+cases.length;j++)K[d][j]=0;K[d][d]=1}
+  for(let i=0;i<D;i++){let p=i;for(let a=i+1;a<D;a++)if(Math.abs(K[a][i])>Math.abs(K[p][i]))p=a;[K[i],K[p]]=[K[p],K[i]];for(let a=i+1;a<D;a++){const f=K[a][i]/K[i][i];if(f)for(let j=i;j<D+cases.length;j++)K[a][j]-=f*K[i][j]}}
+  for(let q=0;q<cases.length;q++){const u=new Float64Array(D);for(let i=D-1;i>=0;i--){let x=K[i][D+q];for(let j=i+1;j<D;j++)x-=K[i][j]*u[j];u[i]=x/K[i][i]}
+   for(const e of G){if(e.t==="rim")continue;const F=Math.abs(e.k*e.g.reduce((x,g,a)=>x+g*u[e.ix[a]],0)),lam=e.L/v.frr,fr_=frAl(v,e.L),al=fr_.al*v.conv,f=F/v.fA,U=Math.max(f/al,lam/180);const b=best[e.t],um=Math.max(U,b.u||0);if(b.al==null||f/al>b.f/b.al)best[e.t]={F,span:e.L,lam,lE:fr_.lE,f,al,lc:cases[q].n};best[e.t].u=um}}}
+ return best}
+/* two men on the landed deck: clamped circular plate, bending and stretching together (von Karman), solved by Newton steps */
+const LMC=new Map();
+function landMen(a,t,E,nu,P,q0){
+ const key=[a,t,E,nu,P,q0].map(x=>x.toPrecision(10)).join();if(LMC.has(key))return LMC.get(key);if(LMC.size>400)LMC.clear();
+ const c=Math.sqrt(1000/PI),r=[];for(let i=0;i<=30;i++)r.push(2*c*i/30);for(let i=1;i<=40;i++)r.push(2*c+(a-2*c)*Math.sin(PI*i/80));
+ const N=r.length,D=E*t**3/12/(1-nu*nu),C=E*t/(1-nu*nu),x=new Float64Array(3*N),fix=new Set([0,2,3*N-3,3*N-2,3*N-1]),gp=[[-.7745966692,5/9],[0,8/9],[.7745966692,5/9]];let ok=false;
+ for(let it=0;it<80;it++){const K=Array.from({length:3*N},()=>new Float64Array(11)),g=new Float64Array(3*N);
+  for(let e=0;e<N-1;e++){const L=r[e+1]-r[e],X=x.subarray(3*e,3*e+6);for(const [z,wt] of gp){const s=(1+z)/2,R=r[e]+s*L,dA=PI*R*L*wt,W=[0,1-3*s*s+2*s**3,L*(s-2*s*s+s**3),0,3*s*s-2*s**3,L*(s**3-s*s)],G=[0,(6*s*s-6*s)/L,1-4*s+3*s*s,0,(6*s-6*s*s)/L,3*s*s-2*s],Q=[0,(12*s-6)/L**2,(6*s-4)/L,0,(6-12*s)/L**2,(6*s-2)/L],U=[-1/L,0,0,1/L,0,0],T=[(1-s)/R,0,0,s/R,0,0];
+    const dt=B=>B.reduce((y,b,i)=>y+b*X[i],0),w1=dt(G),ut=dt(T),er=dt(U)+w1*w1/2,Nr=C*(er+nu*ut),Nt=C*(ut+nu*er),kr=-dt(Q),kt=-w1/R,Mr=D*(kr+nu*kt),Mt=D*(kt+nu*kr),p=q0+(R<c?P/(PI*c*c):0),B=U.map((b,i)=>b+w1*G[i]);
+    for(let i=0;i<6;i++){const I=3*e+i;g[I]+=(Nr*B[i]+Nt*T[i]-Mr*Q[i]-Mt*G[i]/R-p*W[i])*dA;for(let j=0;j<6;j++)K[I][j-i+5]+=(C*(B[i]*B[j]+nu*(B[i]*T[j]+T[i]*B[j])+T[i]*T[j])+D*(Q[i]*Q[j]+nu*(Q[i]*G[j]+G[i]*Q[j])/R+G[i]*G[j]/R/R)+Nr*G[i]*G[j])*dA}}}
+  const n=3*N;for(const f of fix){for(let j=-5;j<=5;j++){K[f][j+5]=0;if(f+j>=0&&f+j<n)K[f+j][5-j]=0}K[f][5]=1;g[f]=0}
+  for(let i=0;i<n;i++)for(let k=1;k<=5&&i+k<n;k++){const f=K[i+k][5-k]/K[i][5];if(f){for(let j=0;j<=5;j++)if(5-k+j<11)K[i+k][5-k+j]-=f*K[i][5+j];g[i+k]-=f*g[i]}}
+  let m=0;for(let i=n-1;i>=0;i--){let y=g[i];for(let j=1;j<=5&&i+j<n;j++)y-=K[i][5+j]*g[i+j];g[i]=y/K[i][5]}
+  for(let i=1;i<n;i+=3)m=Math.max(m,Math.abs(g[i]));const st=Math.min(1,2*t/Math.max(m,1e-12));for(let i=0;i<n;i++)x[i]-=st*g[i];if(st===1&&m<1e-7){ok=true;break}}
+ let mx=0,sm=0;for(let e=0;e<N-1;e++){const L=r[e+1]-r[e],R=(r[e]+r[e+1])/2,w1=(x[3*e+4]-x[3*e+1])/L,ut=(x[3*e]+x[3*e+3])/2/R,er=(x[3*e+3]-x[3*e])/L+w1*w1/2,kr=-(x[3*e+5]-x[3*e+2])/L,kt=-(x[3*e+5]+x[3*e+2])/2/R,S=E/(1-nu*nu)*(er+nu*ut),B=E*t/2/(1-nu*nu)*(kr+nu*kt);if(!e)sm=S;mx=Math.max(mx,Math.abs(S)+Math.abs(B))}
+ const o={s:ok?mx:Infinity,sm};LMC.set(key,o);return o}
+function localChecks(v,R){
+ const Fb=v.fpb*v.fyr*v.conv,Fe=.9*v.fyr*v.conv,cP=(v.rca||0)/10,cR=(v.rcaR>0?v.rcaR:v.rca||0)/10,Lc=2*PI*R.r/10/v.n,s=Lc/(v.nfr+1),np=v.csn+1,W=v.pw/10,H=v.H/10,yo=(v.H+v.dpo)/10,ro=v.rho_s/1e6;
+ const T=v.tpt/10-cP,B=v.tpb/10-cP,bT=Math.hypot(W,(v.dpo-v.hir)/10)/np,bB=Math.hypot(W,H)/np,live=R.Lu/1e4,g=t=>ro*t;
+ const fl=f=>R.cases.filter(c=>c.flood===f).reduce((x,y)=>!x||y.f>x.f?y:x,null),cp=fl(true),cr=fl(false)||cp,mD=R.mD/1000,mT=v.m_test/1000,hk=v.hdk||0;
+ // liquid level above the bottom of the outer rim and inner rim, with the density that goes with it
+ const lc=[["normal",mD,v.H+hk+R.hA3,hk+R.hA3,cr],...(v.rain>0?[[R.wl,mD,v.H+hk+R.hB3,hk+R.hB3,cr],["water test, "+R.wl,mT,v.H+hk+R.hB1,hk+R.hB1,cr]]:[]),...(R.isH?[["2 × dead weight",mD,R.o2,R.i2,cr]]:[]),["punctured, tilted",mD,R.tSG[2].o,R.tSG[2].i,cp],["water test, punctured, tilted",mT,R.tSG[0].o,R.tSG[0].i,cp],...(v.rain>0?[["uneven rain",mD,R.tl.u1.o,R.tl.u1.i,cr]]:[])].map(([n,m,o,i,c])=>({n,m,yo:o/10,yi:Math.max(0,i/10),c}));
+ const out=[],mx=(L,f)=>L.map(f).reduce((x,y)=>y.u>x.u?y:x),eq=(a,b)=>Math.sqrt(a*a+a*b+b*b);
+ const add=(k,nm,x)=>out.push({k,nm,...x,ok:x.u<=1?"OK":"NOT OK"});
+ const plate=(q,b,a,t)=>{const lo=Math.min(a,b),hi=Math.max(a,b),[c1,al]=rk(hi/lo);return{fb:c1*q*lo*lo/(t*t),d:al*q*lo**4/(v.E*t**3)}};
+ // top plate, roof landed: self weight + live load
+ {const q=g(v.tpt/10)+live,p=plate(q,bT,s,T);add("plate","Top plate, landed with live load",{q,span:Math.min(bT,s),t:T,fb:p.fb,al:Fb,d:p.d,u:p.fb/Fb})}
+ // bottom plate: liquid pressure less self weight, outermost panel
+ const pB=l=>Math.max(0,l.m*(l.yo-H/np/2)-g(v.tpb/10));
+ add("plate","Bottom plate, liquid pressure",mx(lc,l=>{const q=pB(l),p=plate(q,bB,s,B),e=eq(Math.max(0,l.c.fa),p.fb);return{q,span:Math.min(bB,s),t:B,fb:p.fb,al:Fb,d:p.d,e,lc:l.n,u:Math.max(p.fb/Fb,e/Fe)}}));
+ // rims and bulkhead: vertical strip fixed top and bottom, triangular pressure, M = p·h²/20
+ const strip=(p,h,t)=>6*p*h*h/20/(t*t);
+ add("plate","Outer rim plate, liquid pressure",mx(lc,l=>{const q=l.m*l.yo,t=v.tor/10-cR,fb=strip(q,yo,t),e=eq(Math.max(0,l.c.fa),fb);return{q,span:yo,t,fb,al:Fb,e,lc:l.n,u:Math.max(fb/Fb,e/Fe)}}));
+ add("plate","Inner rim plate, liquid pressure",mx(lc,l=>{const q=l.m*l.yi,t=v.tir/10-cR,fb=strip(q,v.hir/10,t),e=eq(Math.max(0,l.c.fa),fb);return{q,span:v.hir/10,t,fb,al:Fb,e,lc:l.n,u:Math.max(fb/Fb,e/Fe)}}));
+ add("plate","Bulkhead plate, next compartment flooded",mx(lc.filter(l=>/punct/.test(l.n)),l=>{const q=l.m*l.yo,t=v.tbh/10-cP,fb=strip(q,yo,t);return{q,span:yo,t,fb,al:Fb,lc:l.n,u:fb/Fb}}));
+ // stiffeners: angle + effective plate, continuous over bulkheads and radial frames, with the ring compression at their level
+ const stf=(nm,L,tP,bp,part,yS)=>add("stiff",nm,mx(L,l=>{const c=l.c,pt=c.parts.find(p=>p.nm===part),be=Math.min(bp,pt.k*pt.t),Ap=be*tP,A=v.csa+Ap,yb=(v.csa*(v.csy+tP/2))/A,I=v.csI+v.csa*sq(v.csy+tP/2-yb)+Ap*yb*yb+be*tP**3/12,ce=Math.max(v.csh/10+tP/2-yb,yb+tP/2),Z=I/ce,r=Math.sqrt(I/A);
+  const lam=s/r,dy=Math.abs(yS-c.sec.yc),M2=part==="Top plate"?c.sag:c.hog,fa=l.landed?0:Math.max(0,c.fa+(Math.abs(c.M1)+M2)*dy/c.sec.Ix),sac=sacF(lam,v.fyr,v.Es,0.49,v.gm0)*v.conv,fe=PI*PI*v.Es/(lam*lam)*v.conv,ro=fa/fe,lb=Math.sqrt(v.fyr*v.conv/fe),M=l.q*bp*s*s/10/Math.max(.1,1-.25*ro),fb=M/Z,fm=l.q*bp*s*s/10/Z,nK=fa/sac,Kc=Math.min(1+(lb-.2)*nK,1+.8*nK),Cm=0.68,um=fa/sac+Kc*Cm*fm/Fb,us=fa/(.6*v.fyr*v.conv)+fb/Fb,d=l.q*bp*s**4/(384*v.E*I)*2;
+  return{q:l.q,span:s,be,A,I,Z,M,lam,lb,Kc,Cm,fa,sac,fe,fb,fm,um,us,al:Fb,d,dl:s/325,lc:l.n,u:Math.max(um,us,lam/180,d/(s/325))}}));
+ const wS=v.csa*ro/bT,wB=v.csa*ro/bB;
+ const Lt=[{n:"landed with live load",landed:1,c:cr,q:g(v.tpt/10)+wS+live},{n:"floating, "+R.wl,c:cr,q:g(v.tpt/10)+wS},{n:"floating, punctured",c:cp,q:g(v.tpt/10)+wS}],Lb=lc.map(l=>({...l,q:Math.max(0,pB(l)-wB)}));
+ if(v.csn>0){stf("Top plate ring stiffener",Lt,T,bT,"Top plate",yo-(v.dpo-v.hir)/10/np);stf("Bottom plate ring stiffener",Lb,B,bB,"Bottom plate",H/np)}
+ else out.push({k:"stiff",nm:"Ring stiffeners",u:Infinity,ok:"NOT OK - none entered"});
+ // radial frame: pin-jointed truss between the rims, every liquid case and the landed roof
+ if(v.nfr>0){const wt=g(v.tpt/10)+wS,wb=g(v.tpb/10)+wB,B=frameTruss(v,s,[...lc.map(l=>({n:l.n,m:l.m,yo:l.yo,yi:l.yi+H,wt,wb})),{n:"landed with live load",landed:1,m:0,yo:0,yi:0,wt:wt+live,wb}]);
+  add("frame","Radial frame chord",B.chord);add("frame","Radial frame diagonal",B.diag);if(v.csn>0)add("frame","Radial frame post",B.post)}
+ const gov=out.reduce((x,y)=>y.u>x.u?y:x);
+ return{out,gov,s,Lc,bT,bB,Fb,Fe,ok:out.every(x=>x.u<=1)}}
+/* ---------- roof standing on legs, two men and uneven rain ---------- */
+/* clamped strip under uniform load q (kg/cm²) with held edges: membrane force T and edge moment, large deflection */
+function strip(q,L,t,E,nu){
+ const E1=E/(1-nu*nu),D=E1*t**3/12;if(!(q>0))return{T:0,sm:0,sb:0,d:0};
+ const st=T=>{const k=Math.sqrt(T/D),n=60,h=L/2/n,u=k*L/2;let s=0;for(let i=0;i<=n;i++){const x=i*h,sh=Math.exp(k*x-u)*(1-Math.exp(-2*k*x))/(1-Math.exp(-2*u)),w=q/T*(L/2*sh-x);s+=(i===0||i===n?.5:1)*w*w*h}return s/L*E1*t-T};
+ let lo=1e-3,hi=1e5;for(let i=0;i<60;i++){const c=Math.sqrt(lo*hi);st(c)>0?lo=c:hi=c}
+ const T=lo,k=Math.sqrt(T/D),u=k*L/2,M=q/(k*k)*(u/Math.tanh(u)-1);return{T,sm:T/t,sb:6*M/(t*t),d:q/T*(L*L/8-L/(2*k)*Math.tanh(u/2))}}
+/* largest unsupported deck span between legs (cm) */
+function deckSpan(R){const d=R.rings.filter(g=>g.type==="Deck");if(!d.length)return 2*R.a/10;const g=[2*d[0].R,R.a-d[d.length-1].R];d.forEach((x,i)=>{g.push(2*PI*x.R/x.N);if(i)g.push(x.R-d[i-1].R)});return Math.max(...g)/10}
+function landDeck(v,R){const L=deckSpan(R),q=(R.qdl+R.LuD)/1e4,t=v.tdc/10,s=strip(q,L,t,v.E,v.nu),lim=.9*v.fyr*v.conv,sall=v.fall*v.je;return{L,q,t,...s,lim,sall,u:Math.max(s.sm/sall,(s.sm+s.sb)/lim)}}
+/* part of the deck covered by a straight-edged pool of share uf: centroid distance / a, half angle */
+function segment(uf){uf=Math.min(1,Math.max(0,uf));if(uf>=1)return{x:0,al:PI};if(uf<=0)return{x:1,al:0};let lo=0,hi=PI;for(let i=0;i<50;i++){const c=(lo+hi)/2;(c-Math.sin(c)*Math.cos(c))/PI<uf?lo=c:hi=c}const al=(lo+hi)/2;return{al,x:2*Math.sin(al)**3/(3*(al-Math.sin(al)*Math.cos(al)))}}
+function extraChecks(v,R){
+ const out=[],add=(k,nm,txt,u,ok)=>out.push({k,nm,txt,u,ok:ok||(u<=1?"OK":"NOT OK")}),Fb=v.fpb*v.fyr*v.conv,Fe=.9*v.fyr*v.conv,n=(x,d=0)=>fmt(x,d);
+ // minimum thickness
+ add("min","Deck plate, minimum thickness",`${n(v.tdc,1)} mm after corrosion vs ${n(v.tmin,1)} mm`,v.tmin/v.tdc);
+ if(R.isH){const m=Math.min(v.tpb-v.rca,v.tor-(v.rcaR||v.rca),v.tir-(v.rcaR||v.rca));add("min","Pontoon plates touching liquid, minimum thickness",`${n(m,1)} mm after corrosion vs ${n(v.tmin,1)} mm`,v.tmin/m)}
+ else add("min","Design rain depth",`${n(v.rain)} mm vs 250 mm in API 650 Annex C`,v.rain>0?250/v.rain:Infinity,v.rain>=250?"OK":"NOT OK - below 250 mm");
+ // landed
+ const ld=landDeck(v,R);R.ld=ld;
+ add("land","Landed roof: deck plate, membrane stress",`${n(ld.sm)} vs ${n(ld.sall)} kg/cm²`,ld.sm/ld.sall);
+ add("land","Landed roof: deck plate, membrane + bending at legs",`${n(ld.sm)} + ${n(ld.sb)} vs ${n(ld.lim)} kg/cm²`,(ld.sm+ld.sb)/ld.lim);
+ {const c=R.cases.find(c=>c.co&&c.flood),pr=R.rings.filter(g=>g.type==="Pontoon"),dr=R.rings.filter(g=>g.type==="Deck"),s=pr.length?Math.max(...pr.map(g=>2*PI*g.R/g.N))/10:2*PI*R.Rc,eg=dr.length?(R.a-dr[dr.length-1].R)/20:R.sa/2;
+  const w=v.Wp/(2*PI*R.Rc)+R.Lu/1e4*v.pw/10*1+ld.q*eg*R.sa/R.Rc,M=w*s*s/10,fa=ld.T*R.sa/c.Aef,fb=M*c.sec.c/c.sec.Ix,al=v.pcs*v.fyr*v.conv;R.lp={s,w,M,fa,fb,al};add("land","Landed roof: pontoon between legs",`${n(fa)} + ${n(fb)} vs ${n(al)} kg/cm²`,(fa+fb)/al)}
+ // two men, 0.1 m²
+ {const P=(v.lf2||0)*101.972,c0=Math.sqrt(1000/PI),r0=t=>c0<1.724*t?Math.sqrt(1.6*c0*c0+t*t)-.675*t:c0,D=t=>v.E*t**3/12/(1-v.nu**2),t=v.tdc/10,g=.5772;
+  const pt=(l,t)=>3*P*(1+v.nu)/(2*PI*t*t)*Math.max(0,Math.log(2*l/r0(t))+.5-g);
+  const l1=(D(t)/(R.mD/1000))**.25,s1=pt(l1,t),d1=P/(8*(R.mD/1000)*l1*l1);
+  const q0=R.qdl/1e4,m1=landMen(ld.L/2,t,v.E,v.nu,P,q0),m2=landMen(ld.L*Math.SQRT1_2,t,v.E,v.nu,P,q0),mg=m2.s>m1.s?m2:m1,s2=mg.s;
+  const tT=(v.tpt-v.rca)/10,b=Math.min(R.loc.bT,R.loc.s),ar=Math.max(R.loc.bT,R.loc.s)/b,B1=[[1,-.238,.7542],[1.2,-.078,.894],[1.4,.011,.9624],[1.6,.053,.9906],[1.8,.068,1],[2,.067,1.004]],i=Math.min(4,Math.max(0,B1.findIndex(x=>x[0]>ar)-1+(ar>=2?6:0))),f=Math.min(1,Math.max(0,(ar-B1[i][0])/.2)),b1=B1[i][1]+f*(B1[i+1][1]-B1[i][1]),b2=B1[i][2]+f*(B1[i+1][2]-B1[i][2]);
+  const s3=Math.max(3*P/(2*PI*tT*tT)*((1+v.nu)*Math.log(2*b/(PI*r0(tT)))+b1),b2*P/(tT*tT));R.men={P,s1,d1,l1,s2,s3,T:mg.sm};
+  if(P>0){add("men","Two men on floating deck",`${n(s1)} vs ${n(Fb)} kg/cm²`,s1/Fb);add("men","Two men on landed deck",`${n(s2)} vs ${n(Fe)} kg/cm²`,s2/Fe);add("men","Two men on pontoon top plate",`${n(s3)} vs ${n(Fb)} kg/cm²`,s3/Fb)}}
+ // uneven rain
+ if(v.rain>0){const T=R.tl;add("rain","Uneven rain: levels at both rims",`outer ${n(T.u1.o)} mm, inner ${n(T.u1.i)} mm`,Math.max(T.u1.o/(v.zr*v.hor),T.u1.i/(v.zr*v.hir)));
+  add("rain","Rain running to the low side",T.Kd>0?`tilt stiffness ${n(T.Kd/T.K0*100)}% of the dry roof`:"water moves faster than the roof can right itself",T.Kd>0?0:Infinity,T.Kd>0?"OK":"NOT OK - unstable, widen pontoon");
+  if(T.Kd>0){const d=v.rain*sq(v.D/2/R.a)+T.u2.th*R.a;add("rain","Rain depth at low side of deck",`${n(d)} mm vs inner rim above deck ${n(v.hir-v.hdk)} mm`,d/(v.hir-v.hdk))}
+  const U=R.cases.filter(c=>c.un).reduce((x,y)=>!x||y.un.f>x.un.f?y:x,null);if(U){R.unG=U;add("rain","Uneven rain: pontoon stress",`${n(U.un.f)} vs ${n(U.al)} kg/cm² (${U.lb})`,U.un.f/U.al)}}
+ return{out,ok:out.every(x=>!/NOT/.test(x.ok))}}
+/* ---------- calculation engine ---------- */
+const CT=Array.from({length:240},(_,j)=>Math.cos(PI*j/120));
+/* opt: 0 full, 1 no sizing searches, 2 flotation only, 3 flotation, legs and weight */
+function calc(v,ringsIn,opt=0){
+ const R={},v0=v;
+ if(+v.pAuto){const Doc=v.pOD-2*(v.pCA||0),Di=v.pOD-2*v.pT*(1-(v.pMT||0)/100);v={...v,pA:PI/4*(Doc*Doc-Di*Di)/100,prg:Math.sqrt(Doc*Doc+Di*Di)/4,pODc:Doc,pID:Di,pTm:v.pT*(1-(v.pMT||0)/100)}}
+ R.v=v;
+ const r=v.D/2-v.gap,a=r-v.pw,A=2*r/1000,B=2*a/1000,Hm=v.H/1000,e=(v.hdk||0)/1000,Wt=v.Wp+v.Wd,Wf=Wt/1000;
+ Object.assign(R,{r,a,A,B,Wt,Wf});
+ // Flotation, flat deck: h = product level above the underside of the deck
+ const A2B2=A*A-B*B,pA2=PI*A*A/4,Ww=PI*sq(v.D/1000)/4*v.rain/1000*v.rho_w;
+ const isH=+v.annex===1,mD=Math.min(v.m_prod,v.m_api),g2=isH?(v.lf2||0)/9.80665:0,Wpun=Wf+g2,Wt_=Math.max(v.Wf_test,Wf),WpunT=Wt_+g2,W2=2*Wf*(1+(v.fric||0));
+ const hW=(W,m)=>(W-PI*A2B2*(Hm/2+e)*m/4)/(pA2*m)*1000,hC=(m,W=Wpun)=>(4*W*v.n/(PI*A2B2*(v.n-2)*m)-Hm/2-e)*1000;
+ Object.assign(R,{A2B2,pA2,Ww,isH,mD,Wpun,WpunT,Wtest:Wt_,W2,hA1:hW(Wt_,v.m_test),hA2:hW(Wf,v.m_prod),hA3:hW(Wf,mD),hB1:hW(Wt_+Ww,v.m_test),hB2:hW(Wf+Ww,v.m_prod),hB3:hW(Wf+Ww,mD),hC1:hC(v.m_test,WpunT),hC2:hC(v.m_prod),hC3:hC(mD),h2A1:hW(W2,v.m_test),h2A2:hW(W2,v.m_prod),h2A3:hW(W2,mD)});
+ // Tilt: plane liquid surface z = ho + k·ρ·cosθ, exact force and moment balance over the intact annular sector
+ const Ro=r/1000,Ri=a/1000,Rm=(Ro+Ri)/2,A1=PI/4*A2B2;
+ const Mo=(v.ladW||0)/1000*(v.lade||0);
+ const tilt=(n,m,W=Wpun)=>{const phi=2*PI/n,J0=(Ro**2-Ri**2)/2,J1=(Ro**3-Ri**3)/3,J2=(Ro**4-Ri**4)/4,a0=J0*2*(PI-phi),a1=-J1*2*Math.sin(phi),a2=J2*((PI-phi)-Math.sin(2*phi)/2),det=a0*a2-a1*a1,h=(W*a2-Mo*a1)/m/det,k=(Mo*a0-W*a1)/m/det;return{phi,a0,a1,a2,det,ho:h*1000,k,dO:k*Ro*1000,dI:k*Ri*1000}};
+ const zw=v.zrw>0?v.zrw:v.zr,tSG=[["Test water",v.m_test,1],["Stored product",v.m_prod,0],["Design SG",mD,0]].map(([lb,m,tw])=>{const t_=tilt(v.n,m,tw?WpunT:Wpun),o=t_.ho+t_.dO+v.H/2,i_=t_.ho+t_.dI-v.H/2,k_=tw?zw:v.zr,dry=t_.ho-t_.dI-v.H/2;return{lb,m,t:t_,o,i:i_,dry,k:k_,lo:k_*v.hor,li:k_*v.hir,ok:o<=k_*v.hor&&i_<=k_*v.hir?"OK":"NOT OK"}});
+ const t2=tSG[0].t,t1=tSG[2].t,il1=tSG[2].o,il2=tSG[0].i,fb=v.hor-il1,pct=il2/v.hir;
+ const slopeDry=Math.min(R.hA1,R.hA3)+v.hdk<0||tSG.some(x=>x.dry<0);
+ Object.assign(R,{zw,tSG,cTSG:tSG.every(x=>x.ok==="OK")?"OK":"NOT OK",A1,Ro,Ri,Rm,t1,t2,il1,fb,il2,pct,cfb:fb>0?"OK":"NOT OK",cpct:pct<1?"OK":"NOT OK",slopeDry});
+ // Rim sizing cases: [name, level, allowable fraction]
+ const hk=v.hdk||0,zr=v.zr,rl=isH?`${fmt(v.rain,0)} mm water on deck`:`${fmt(v.rain,0)} mm rain on roof`;
+ // level above the deck underside with the sagged, elastic-edge deck; thicker deck sags less and floats deeper
+ const sagOf=(m,W)=>{const aa=a/10,rr=r/10,t=v.tdu/10,Ag=((v.H+v.dpo)*v.tor+v.hir*v.tir+Math.hypot(v.pw,v.dpo-v.hir)*v.tpt+Math.hypot(v.pw,v.H)*v.tpb)/100+2*v.csn*v.csa+(v.afx||0);return 10*Math.max(...[0,t*(rr+aa)/2/Ag].map(kE=>deckSolve({a:aa,r:rr,t,E:v.E,nu:v.nu,m:m/1000,W:W*1000,wd:v.Wd/(PI*aa*aa),Vw:PI*v.D*v.D/400*v.rain/10,gw:v.rho_w/1000,Vp:PI*(rr*rr-aa*aa)*(v.H/20+v.hdk/10),kE,flood:false}).L))};
+ const cs=(off,k)=>[["Normal flotation",off+R.hA3,zr],...(isH?[["2 × dead weight + seal friction (H.4.2.1.2)",off+R.h2A3,zr]]:[]),...(v.rain>0?[[rl+`, ${+v.sagL?"with deck sag":"flat deck"}`,off+(+v.sagL?sagOf(mD,Wf):R.hB3),zr]]:[]),["Deck + 2 compartments punctured, level",off+R.hC3,zr],["Deck + 2 compartments punctured, tilted",tSG[2][k],zr],
+  ["Water test: normal",off+R.hA1,zw],...(v.rain>0?[["Water test: "+rl+`, ${+v.sagL?"with deck sag":"flat deck"}`,off+(+v.sagL?sagOf(v.m_test,Wt_):R.hB1),zw]]:[]),...(isH?[["Water test: 2 × dead weight + seal friction",off+R.h2A1,zw]]:[]),["Water test: punctured, level",off+R.hC1,zw],["Water test: punctured, tilted",tSG[0][k],zw]];
+ // whole-roof tilt: stiffness dry (K0) and with free rain water on the deck (Kd), t·m/rad; flat deck
+ const sgU=segment(v.uf),roM=r/1000,aiM=a/1000,K0=PI/4*mD*roM**4,Kd=PI/4*(mD*roM**4-v.rho_w*aiM**4),tiltL=(W,M,K)=>{const h=hW(W,mD),th=K>0?M/K:Infinity;return{h,th,o:v.H+hk+h+Math.min(1e5,th*r),i:hk+h+Math.min(1e5,th*a)}};
+ const Wu=v.uf*Ww,u1=tiltL(Wf+Wu,Wu*sgU.x*aiM+Mo,K0),u2=tiltL(Wf+Ww,Mo,Kd);
+ R.tl={sg:sgU,K0,Kd,Mo,Wu,u1,u2};
+ const xc=k=>[...(v.rain>0?[["Uneven rain on one side",u1[k],zr],...(Mo>0||Kd<=0?[["Rain running to the ladder side",u2[k],zr]]:[])]:[])];
+ const gv=L=>L.reduce((x,y)=>y[1]/y[2]>x[1]/x[2]?y:x);
+ const oL=[...cs(v.H+hk,"o"),...xc("o")],oGr=gv(oL),oG=oGr[1],oMin=oG/oGr[2],oRec=ceil(oMin,v.zinc),iL=[...cs(hk,"i"),...xc("i")],iGr=gv(iL),iG=iGr[1],iMin=iG/iGr[2],iRec=ceil(iMin,v.zinc);
+ const o2=v.H+hk+R.h2A3,i2=hk+R.h2A3,c2W=o2<=v.hor&&i2<=v.hir?"OK":"NOT OK - sinks over rim";
+ Object.assign(R,{o2,i2,c2W,oGr,iGr,oL,oG,oMin,oRec,oS:st3(v.hor,oMin,oRec),iL,iG,iMin,iRec,iS:st3(v.hir,iMin,iRec),flotOK:[[oL,v.hor],[iL,v.hir]].every(([L,h])=>L.filter(x=>/punctured/.test(x[0])).every(x=>x[1]<=x[2]*h))});
+ if(opt===2)return R;
+ if(opt!==3){
+ // ---- Pontoon section (cm) ----
+ const E=v.E,sa=a/10,sr=r/10,W_=v.pw/10,Hc=v.H/10,ec_=hk/10,yd=Hc+ec_,csn=v.csn||0,rcA=0.1*(v.rca||0),rcRim=0.1*(v.rcaR>0?v.rcaR:v.rca||0),mk_=mD/1000,sall=v.fall*v.je;
+ const rcPf=co=>{const c=co?rcA:0,cr=co?rcRim:0;return[["Outer rim",(v.H+v.dpo)/10,v.tor/10-cr,1],["Inner rim",v.hir/10,v.tir/10-cr,1],["Top plate",Math.hypot(v.pw,v.H+v.dpo-v.H-v.hir)/10/(csn+1),v.tpt/10-c,csn+1],["Bottom plate",Math.hypot(v.pw,v.H)/10/(csn+1),v.tpb/10-c,csn+1]]};
+ const rcFix=2*csn*(v.csa||0)+(v.afx||0),rcAll=v.pcs*v.fyr*v.conv;
+ const effW=(co,f)=>rcPf(co).map(([nm,b,t,np])=>{const bt=b/t,nu_=v.nu??0.3,Fcr=4*PI*PI*v.E/(12*(1-nu_*nu_))/(bt*bt),lam=Math.sqrt(v.fyr*v.conv/Fcr),rho=lam<=0.673?1:(1-0.22/lam)/lam,k=bt*Math.min(1,Math.max(0,rho));return{nm,b,t,np,bt,lam,rho,k,A:np*k*t*t}});
+ const section=parts=>{const P_=Object.fromEntries(parts.map(q=>[q.nm,q])),el=[],yo=(v.H+v.dpo)/10,yi=(v.H+v.hir)/10,cy=v.csy,cI=v.csI;
+  const add=(nm,A_,x,y,Ig,Igy,Igxy)=>el.push({nm,A:A_,x,y,Ig,Igy,Igxy});
+  const rim=(nm,x,y0,y1)=>{const q=P_[nm],L=y1-y0,ee=Math.min(q.k*q.t,L)/2;if(2*ee>=L-1e-9)add(nm+" (fully effective)",q.t*L,x,(y0+y1)/2,q.t*L**3/12,L*q.t**3/12,0);else{add(nm+", bottom strip",q.t*ee,x,y0+ee/2,q.t*ee**3/12,ee*q.t**3/12,0);add(nm+", top strip",q.t*ee,x,y1-ee/2,q.t*ee**3/12,ee*q.t**3/12,0)}};
+  rim("Outer rim",0,0,yo);rim("Inner rim",W_,Hc,yi);
+  const plate=(nm,x0,y0,x1,y1,sg)=>{const q=P_[nm],np=q.np,Ls=Math.hypot(x1-x0,y1-y0),c=(x1-x0)/Ls,s=(y1-y0)/Ls,bp=Ls/np,ee=Math.min(q.k*q.t,bp)/2;
+   for(let i=0;i<np;i++){const s0=i*bp,s1=(i+1)*bp,sg2=2*ee>=bp-1e-9?[[s0,s1]]:[[s0,s0+ee],[s1-ee,s1]];sg2.forEach(([u0,u1],j)=>{const L=u1-u0,um=(u0+u1)/2;add(`${nm}, panel ${i+1}${sg2.length>1?(j?", inner strip":", outer strip"):""}`,q.t*L,x0+c*um,y0+s*um,q.t*L**3*s*s/12+L*q.t**3*c*c/12,q.t*L**3*c*c/12+L*q.t**3*s*s/12,(q.t*L**3-L*q.t**3)*c*s/12)})}
+   for(let i=1;i<np;i++){const um=i*bp;add(`${nm}, stiffener ${i}`,v.csa,x0+c*um-s*sg*cy,y0+s*um+c*sg*cy,cI,cI,0)}};
+  plate("Bottom plate",0,0,W_,Hc,1);plate("Top plate",0,yo,W_,yi,-1);
+  const S=f=>el.reduce((s,x)=>s+f(x),0),At=S(x=>x.A),yc=S(x=>x.A*x.y)/At,xc=S(x=>x.A*x.x)/At;el.forEach(x=>{x.d=x.y-yc;x.Ad2=x.A*x.d*x.d});
+  const Ix=S(x=>x.Ig+x.Ad2),Iy=S(x=>x.Igy+x.A*sq(x.x-xc)),Ixy=S(x=>x.Igxy+x.A*(x.x-xc)*x.d);
+  return{el,At,yc,xc,Ix,Iy,Ixy,Ixe:Ix-Ixy*Ixy/Iy,c:Math.max(yc,yo-yc)}};
+ const full=co=>section(rcPf(co).map(([nm,b,t,np])=>({nm,b,t,np,bt:b/t,k:b/t,A:np*b*t}))),gU=full(false),gC=full(true);
+ const Gm=E/(2*(1+v.nu)),jO=(v.H+v.dpo)/10,jI=v.hir/10,Aenc=W_*(jO+jI)/2,Jof=co=>{const c=co?rcA:0,cr=co?rcRim:0,jS=Math.hypot(W_,jO-Hc-jI)/(v.tpt/10-c)+Math.hypot(W_,Hc)/(v.tpb/10-c)+jO/(v.tor/10-cr)+jI/(v.tir/10-cr);return{jS,J:4*Aenc*Aenc/jS}};
+ const Rc=v.Rc>0?v.Rc/10:sr-gU.xc;
+ // ---- Load cases: deck solved with a rigid edge and with an elastic pontoon edge ----
+ const Ad=PI*sa*sa,WwK=Ww*1000,hasU=v.tdu!==v.tdc||rcA>0||rcRim>0,wl=isH?"water on deck":"rain on roof";
+ const cases=[];
+ for(const co of hasU?[true,false]:[true])for(const kind of [...(v.rain>0?["rain"]:[]),"flood"]){
+  const flood=kind==="flood",t=(co?v.tdc:v.tdu)/10,g=co?gC:gU,Ag=g.At+(v.afx||0),q={a:sa,r:sr,t,E,nu:v.nu,m:mk_,W:Wt,wd:v.Wd/Ad,Vw:flood?0:WwK/(v.rho_w/1000),gw:v.rho_w/1000,Vp:PI*(sr*sr-sa*sa)*(Hc/2+ec_),flood};
+  const rg=deckSolve({...q,kE:0}),fl=deckSolve({...q,kE:t*Rc/Ag}),dk=+v.edge===1?rg:fl;
+  const C={co,flood,t,Ag,rg,fl,lb:(flood?"deck punctured":wl)+(hasU?(co?", corroded":", uncorroded"):""),dk,N:dk.Ne,sig:+v.edge===2?Math.max(rg.smax,fl.smax):dk.smax,sb:+v.edge===2?Math.max(rg.sb,fl.sb):dk.sb,sc:+v.edge===2?Math.max(rg.sc,fl.sc):dk.sc,b:dk.b,okS:dk.ok};
+  C.jj=Jof(co);
+  // liquid and deck forces on the pontoon, per radian: horizontal (inward +), vertical (up +), moment about the section centroid
+  const f=flood?(v.n-2)/v.n:1,yL=flood?(v.H+hk+R.hC3)/10:yd+dk.L,V=dk.V,forces=(xc,yc)=>{let Fx=0,Fy=0,T=0;const ad=(x,y,px,py,rho)=>{const X=px*rho,Y=py*rho;Fx+=X;Fy+=Y;T+=(x-xc)*Y-(y-yc)*X};
+   const M=60;for(let i=0;i<M;i++){let y=yL*(i+.5)/M;ad(0,y,mk_*(yL-y)*yL/M*f,0,sr);const x=W_*(i+.5)/M,yb=Hc*x/W_,p=mk_*Math.max(0,yL-yb)*f;ad(x,yb,-p*Hc/M,p*W_/M,sr-x);
+    const y1=flood?yL:Math.min(yL,yd);if(y1>Hc){y=Hc+(y1-Hc)*(i+.5)/M;ad(W_,y,-mk_*(yL-y)*(y1-Hc)/M*f,0,sa)}
+    if(!flood&&dk.hw>0){y=yd+dk.hw*(i+.5)/M;ad(W_,y,-q.gw*(yd+dk.hw-y)*dk.hw/M,0,sa)}}
+   const FxL=Fx;ad(W_,yd,C.N,-V,sa);ad(gU.xc,gU.yc,0,-v.Wp/(2*PI*sr),sr);return{Fx,Fy,T,FxL}};
+  let fbd=0,f0=0,sc_,parts,F,k;
+  for(k=0;k<60;k++){ // effective widths follow the maximum compressive stress
+   parts=effW(co,f0);sc_=section(parts);const Aef=sc_.At+(v.afx||0);F=forces(sc_.xc,sc_.yc);
+   const dx=W_-sc_.xc,dy=yd-sc_.yc,kr=E*sc_.Ix/Rc,kd=Math.max(0,dx*C.N*sa-dy*V*sa),kl=mk_*f*(()=>{let s=0;for(let i=0;i<40;i++){const x=W_*(i+.5)/40;s+=sq(x-sc_.xc)*(sr-x)*W_/40}return s})();
+   C.M1=F.T*kr/(kr+kd+kl);C.M0=F.T;C.relief=kr/(kr+kd+kl);C.P=F.Fx;C.FxL=F.FxL;C.Fy=F.Fy;C.V=V;
+   const Ib=v.Ixx>0?v.Ixx:sc_.Ixe,lam=E*Ib/(Gm*C.jj.J);C.lam=lam;C.Ib=Ib;C.M2=0;C.sag=0;C.hog=0;
+   if(flood){const phi=2*PI/v.n,tt=t1,J0=(sr**2-sa**2)/2,J1=(sr**3-sa**3)/3,Aq=mk_*J0*tt.ho/10/Rc,Bq=mk_*J1*tt.k/Rc,Mm=[],Kf=W_*mk_*f;let stab=true;
+    for(let m=2;m<=60;m++){const s1=-Math.sin(m*phi)/m,s2=-(Math.sin((m-1)*phi)/(m-1)+Math.sin((m+1)*phi)/(m+1))/2,qm=2/PI*(Aq*s1+Bq*s2),bm=E*Ib*m*m/(m*m+lam),km=bm*sq(m*m-1)/Rc**4+Kf-C.P*m*m/(Rc*Rc);if(km<=0)stab=false;Mm.push([m,qm/km*bm*(m*m-1)/(Rc*Rc)])}
+    let sg=0,hg=0;for(let j=0;j<=120;j++){const z=Mm.reduce((s,x)=>s+x[1]*CT[(x[0]*j)%240],0);sg=Math.max(sg,-z);hg=Math.max(hg,z)}C.sag=sg;C.hog=hg;C.M2=stab?Math.max(sg,hg):Infinity}
+   fbd=(Math.abs(C.M1)+C.M2)*sc_.c/sc_.Ix;C.Aef=Aef;C.fa=C.P/Aef;C.fb1=Math.abs(C.M1)*sc_.c/sc_.Ix;C.fb2=C.M2*sc_.c/sc_.Ix;const ft=Math.max(0,C.fa)+fbd;if(!isFinite(ft)||ft>4*v.fyr*v.conv){C.f=ft;C.over=true;break}C.f=ft;if(Math.abs(ft-f0)<1e-4*Math.max(1,ft))break;f0=k<15?ft:.5*(ft+f0)}
+  C.al=(flood?v.pcp:v.pcs)*v.fyr*v.conv;C.parts=parts;C.sec=sc_;C.cvg=k<60;
+  // ring buckling with this case's section
+  const Ib=C.Ib,GJ=Gm*C.jj.J,Iy=v.Iyy>0?v.Iyy:sc_.Iy,K=W_*mk_*f,fc=m=>E*Ib/(sa*Rc*Rc)*sq(m*m-1)/(m*m+E*Ib/GJ),fd=m=>K*Rc*Rc/(m*m*sa);
+  C.modes=[];for(let m=2;m<=12;m++)C.modes.push([m,fc(m)+fd(m)]);const mm=C.modes.reduce((x,y)=>y[1]<x[1]?y:x);
+  Object.assign(C,{K,Iy,mc:mm[0],F1:fc(mm[0]),F2:fd(mm[0]),Fo:mm[1],Fi:3*E*Iy/(sa*Rc*Rc),q:C.P/sa});C.Fg=Math.min(C.Fo,C.Fi);C.gov=C.Fi<C.Fo?"In-plane":"Out-of-plane";C.ut=v.bfs*C.q/C.Fg;
+  // uneven rain: one side loaded; harmonics m ≥ 2 of the deck reaction (vertical) and deck pull (horizontal)
+  if(!flood&&v.uf<1){const al=PI*v.uf,bm=m=>E*Ib*m*m/(m*m+C.lam);let st=true;const hv=[],hh=[];for(let m=2;m<=60;m++){const cf=2*Math.sin(m*al)/(PI*m)*sa/Rc,km=bm(m)*sq(m*m-1)/Rc**4+W_*mk_-C.P*m*m/(Rc*Rc),kh=1-C.P*Rc*Rc/(E*Iy*(m*m-1));if(km<=0||kh<=0)st=false;hv.push(cf*C.V/km*bm(m)*(m*m-1)/(Rc*Rc));hh.push(cf*C.N*Rc*Rc/(m*m-1)/kh)}
+   const xm=Math.max(sc_.xc,W_-sc_.xc),kv=sc_.c/sc_.Ix,kh_=xm/sc_.Iy;let Mv=0,Mh=0,fv=0,fh=0;for(let j=0;j<=120;j++){let a_=0,b_=0;for(let i=0;i<hv.length;i++){const q_=CT[((i+2)*j)%240];a_+=hv[i]*q_;b_+=hh[i]*q_}const x_=Math.abs(a_)*kv,y_=Math.abs(b_)*kh_;if(x_+y_>fv+fh){Mv=a_;Mh=b_;fv=x_;fh=y_}}C.un={Mv,Mh,fv,fh,f:st?Math.max(0,C.fa)+C.fb1+fv+fh:Infinity}}
+  cases.push(C)}
+ const mxC=f=>cases.reduce((x,y)=>f(y)>f(x)?y:x),gD=mxC(c=>c.sig),gS=mxC(c=>c.f/c.al),gB=mxC(c=>c.ut),rn=cases.filter(c=>!c.flood),gRn=rn.length?rn.reduce((x,y)=>y.b>x.b?y:x):null,ixCo=cases.filter(c=>c.co).reduce((x,y)=>y.sec.Ix<x.sec.Ix?y:x),ixUn=cases.filter(c=>!c.co||!hasU).reduce((x,y)=>y.sec.Ix<x.sec.Ix?y:x);
+ const IxCalc=Math.min(...cases.map(c=>c.sec.Ixe)),RcCalc=(sr-gU.xc)*10;
+ Object.assign(R,{cases,gD,gS,gB,gRn,hasU,wl,sall,rcAll,rcFix,Rc,Gm,Aenc,gU,gC,ixCo,ixUn,IxCalc,RcCalc,sa,sr,WwK,FS:v.bfs,bsag:gRn?gRn.b:0,hSag:gRn?gRn.dk.L*10:R.hA3,hwS:gRn?gRn.dk.hw*10:0,
+  cConv:cases.every(c=>c.okS&&c.cvg)?"OK":"NOT OK - no equilibrium found",cDeck:gD.sig<=sall?"OK":"NOT OK",cRC:gS.f<=gS.al?"OK":cases.some(c=>c.M2===Infinity)?"NOT OK - ring unstable":"NOT OK",cGov:gB.ut<=1?`OK - ${gB.gov.toLowerCase()} governs`:`NOT OK - ${gB.gov.toLowerCase()} governs`,
+  cIx:!(v.Ixx>0)||v.Ixx<=1.02*IxCalc?"OK":"NOT OK - above calculated",cRcIn:!(v.Rc>0)||Math.abs(v.Rc/RcCalc-1)<=.01?"OK":"NOT OK - differs from section",
+  cPond:gRn?(gRn.dk.hw*10<=v.hir-hk?"OK":"NOT OK - water spills over inner rim"):"OK"});
+ }
+ // Detail dimensions
+ const d1=v.hir+v.rise,d2=v.hor-v.H-v.proj,qrc=ceil(v.pw/v.slope,5),qpa=v.hor-v.H-d1,qpm=v.tpt+v.angl,qlap=Math.max(5*Math.min(v.tdu,v.tpb),25),qlm=v.tpb+v.clr+qlap;
+ Object.assign(R,{d1,d2,cd:d1<=d2?"OK - fits within outer rim":"NOT OK - raise outer rim or reduce rise",qrc,qpa,qpm,qlap,qlm,cp:qpa>=qpm?`OK - spare ${fmt(qpa-qpm,0)} mm`:"NOT OK - raise outer rim",cl:v.lip>=qlm?`OK - spare ${fmt(v.lip-qlm,0)} mm`:"NOT OK - extend bottom plate"});
+ // Supports
+ const aM=a/1000,rM=r/1000,dA=PI*aM*aM,pA_=PI*(rM*rM-aM*aM),qdl=v.Wd/dA,qpl=v.Wp/pA_,kPa=101.972,LuH=Math.max(v.lf1||0,v.pfe||0)+(v.psi||0)*Math.min(v.lf1||0,v.pfe||0),Lu=isH?LuH*kPa:v.live,P2=isH?(v.lf2||0)*kPa:0,pfeK=isH?(v.pfe||0)*kPa*(v.psi||0):0,LuD=Math.max(Lu,(v.rland||0)*v.rho_w),Td=qdl+LuD,Tp=qpl+Lu;
+ const rings=ringsIn.map(x=>({R:+x[0],N:+x[1]})).filter(x=>x.R>0&&x.N>0).sort((x,y)=>x.R-y.R);
+ rings.forEach((g,i)=>{g.type=g.R<a?"Deck":"Pontoon";g.ri=i?rings[i-1].ro:0;const nx=rings[i+1];
+  g.ro=nx?(g.R+nx.R)/2/1000:rM;
+  g.da=PI*(sq(Math.min(g.ro,aM))-sq(Math.min(g.ri,aM)));g.pa=PI*(sq(Math.max(g.ro,aM))-sq(Math.max(g.ri,aM)));const A_=g.da+g.pa,lv=(LuD*g.da+Lu*g.pa)/g.N,lp=isH?P2+pfeK*A_/g.N:0;g.dead=(g.da*qdl+g.pa*qpl)/g.N;g.live=Math.max(lv,lp);g.liveT=lp>lv?"2-men point":"uniform";g.load=g.dead+g.live});
+ const Ld=v.clear+v.H+(v.hdk||0)+v.tpb+v.tdu+v.slD,Lpl=v.clear+v.hor+v.slP;
+ const Ip=v.pA*sq(v.prg/10),Zp=Ip/((v.pODc||v.pOD||88.9)/20),Ek=v.Es*v.conv,ec=(v.pecc??10)/10,sbcA=(v.fbf??0.66)*v.fy*v.conv;
+ const leg=(L,loads)=>{const Le=v.kf*L,lr=Le/v.prg,lu=lr,ml=loads.length?Math.max(...loads):0,ic=ml/v.pA,fcc=PI*PI*v.Es/(lu*lu),lb=Math.sqrt(v.fy/fcc),fcd=fcdF(lb,v.fy,v.lga??0.34,v.gm0??1.1),sac=0.6*fcd,al=sac*v.conv;
+  const fb=ml*ec/Zp,nK=ic/al,Kz=Math.min(1+(lb-.2)*nK,1+.8*nK),Cm=0.9,i1=ic/al+fb/sbcA,i2=ic/al+Kz*Cm*fb/sbcA,i3=ic/(.6*v.fy*v.conv)+fb/sbcA,ir=Math.max(i1,i2,i3);return{L,Le,lr,lu,ml,ic,fcc,lb,fcd,sac,al,fb,nK,Kz,Cm,i1,i2,i3,ir,none:!loads.length,okL:lr<=v.slm?"SAFE":"NOT SAFE",okA:!loads.length?"NOT SAFE - no legs":ic<al?"SAFE":"NOT SAFE",okB:!loads.length?"NOT SAFE - no legs":ir<=1?"SAFE":"NOT SAFE",ok:loads.length&&lr<=v.slm&&ic<al&&ir<=1?"SAFE":"NOT SAFE"}};
+ const lgD=leg(Ld,rings.filter(g=>g.type==="Deck").map(g=>g.load)),lgP=leg(Lpl,rings.filter(g=>g.type==="Pontoon").map(g=>g.load));
+ const pinW=Math.max(lgD.ml,lgP.ml),pinDc=Math.max(0,(v.pinD||0)-(v.pinCA||0)),pinA=(v.pinN||2)*PI/4*sq(pinDc/10),pinT=pinA>0?pinW/pinA:0,pinAl=(v.pinF??0.4)*(v.pinFy||250)*v.conv,cPin=!(v.pinD>0)?"not checked":pinT<=pinAl?"OK":"NOT OK";
+ Object.assign(R,{pinW,pinDc,pinA,pinT,pinAl,cPin,Ip,Zp,Ek,ec,sbcA,dA,pA_,qdl,qpl,Lu,LuD,P2,Td,Tp,rings,lgD,lgP,nDeckLegs:rings.filter(g=>g.type==="Deck").reduce((s,g)=>s+g.N,0),nPontLegs:rings.filter(g=>g.type==="Pontoon").reduce((s,g)=>s+g.N,0)});
+ // Weight
+ const wpipe=v.pA*0.785,RmW=(rM+aM)/2,ro=v.rho_s;
+ const W=[["Top plate",PI*(rM*rM-aM*aM)*Math.sqrt(1+sq((v.dpo-v.hir)/v.pw))*v.tpt/1000*ro*v.ovl],
+  ["Bottom plate incl. projection",PI*(rM*rM-sq(aM-v.lip/1000))*Math.sqrt(1+sq(v.H/v.pw))*v.tpb/1000*ro*v.ovl],
+  ["Outer rim",2*PI*rM*v.hor/1000*v.tor/1000*ro],["Inner rim",2*PI*aM*v.hir/1000*v.tir/1000*ro],
+  ["Bulkheads",v.n*(v.pw/1000-(v.tor+v.tir)/1000)*((v.H+v.dpo)+v.hir)/2/1000*v.tbh/1000*ro],
+  ["Ring stiffeners",2*PI*RmW*v.st1n*v.st1w],["Radial frames",v.n*v.nfr*frL(v)*v.st2w],
+  [`Rim angle, ${fmt(v.angl,0)} mm leg`,2*PI*rM*v.rimw],["Pontoon legs + sleeves",R.nPontLegs*(Lpl/1000*wpipe+v.slvL*v.slvw)],["Pontoon appurtenances allowance",v.pmisc]];
+ const drad=aM-v.lip/1000+qlap/1000;
+ const WD=[["Deck plate",PI*drad*drad*v.tdu/1000*ro*v.ovl],["Deck legs + sleeves",R.nDeckLegs*(Ld/1000*wpipe+v.slvL*v.slvw)],["Deck appurtenances allowance",v.dmisc]];
+ const wP=W.reduce((s,x)=>s+x[1],0),wD=WD.reduce((s,x)=>s+x[1],0);
+ const WX=[["Rim seal and accessories",2*PI*rM*(v.sealw||0)],["Foam dam",2*PI*Math.max(0,rM-(v.foamO||0)/1000)*(v.foamH||0)/1000*(v.foamT||0)/1000*ro],["Pad plates, pontoon",v.padP||0]].filter(x=>x[1]>0);
+ const WDX=[["Roof drain carried by roof",v.drainW||0],["Rolling ladder (half ladder + track)",v.ladW||0],["Pad plates, deck",v.padD||0]].filter(x=>x[1]>0);
+ const wPx=wP+WX.reduce((s_,x)=>s_+x[1],0),wDx=wD+WDX.reduce((s_,x)=>s_+x[1],0),wPt=wPx+(v.liveA||0),wDt=wDx+(v.liveA||0);
+ const cWP=v.Wp>=wPt?"OK":"NOT OK - adopted pontoon weight below calculated",cWD=v.Wd>=wDt?"OK":"NOT OK - adopted deck weight below calculated";
+ Object.assign(R,{W,WD,wP,wD,wpipe,drad,WX,WDX,wPx,wDx,wPt,wDt,cWP,cWD});
+ // Sizing: width and bulkheads
+ if(opt!==3){R.loc=localChecks(v,R);R.ex=extraChecks(v,R)}
+ if(opt===1||opt===3)return R;
+ const fit=(nw,op)=>{const x=calc({...v0,pw:nw,rise:v0.rise},ringsIn,op);return op===2?x.flotOK:x.gB.ut<=1};
+ const minW=op=>{const lim=Math.min(0.6*v.D/2,2.5*v.pw),st=Math.max(10,Math.min(50,v.zinc));let hi=v.pw;if(!fit(hi,op)){while(hi<lim){hi=Math.min(lim,hi*1.15);if(fit(hi,op))break}if(!fit(hi,op))return null}
+  let lo=Math.max(300,.25*v.pw);if(fit(lo,op))return lo;while(hi-lo>st/2){const c=(lo+hi)/2;fit(c,op)?hi=c:lo=c}return hi};
+ const pW1=minW(2),pW2=minW(1),pMin=pW1==null||pW2==null?null:Math.max(pW1,pW2),pRec=pMin==null?null:ceil(pMin,v.zinc);
+ const tab=[];const nTop=Math.max(120,Math.ceil(2*PI*rM/v.zamin),v.n)+12;for(let n=6;n<=nTop;n++){if(n%2&&n!==v.n)continue;const x1=tilt(n,mD),x2=tilt(n,v.m_test,WpunT),lo=x1.ho+x1.dO+v.H/2,li=x1.ho+x1.dI-v.H/2,wo=x2.ho+x2.dO+v.H/2,wi=x2.ho+x2.dI-v.H/2;
+  const ok1=lo<=zr*v.hor&&wo<=zw*v.hor,ok2=li<=zr*v.hir&&wi<=zw*v.hir;tab.push({n,lo,li,wo,wi,use:Math.max(lo/zr,wo/zw)/v.hor,arc:2*PI*rM/n,ok1,ok2,all:ok1&&ok2})}
+ const fp=tab.find(x=>x.all&&x.n%2===0),nC=fp?fp.n:null,nA=ceil(2*PI*rM/v.zamax,2),nX=floor(2*PI*rM/v.zamin,2),nMin=nC==null?null:Math.max(nC,nA),nRec=nMin==null||nMin>nX?null:Math.min(ceil(nMin,v.zmult),nX);
+ const nS=nC==null?"NOT OK - no n passes":nMin>nX?"NOT OK - raise rims or widen":v.n<nMin?"NOT OK - increase":v.n>nX?"Too many - compartments too short":v.n%2?"OK - odd number (even preferred)":"OK";
+ const seen=[v.n,nC,nRec].filter(x=>x!=null),tabV=tab.filter(x=>x.n>=Math.min(...seen)-8&&x.n<=Math.max(...seen)+8);
+ Object.assign(R,{tabV,pW1,pW2,pMin,pRec,pS:pMin==null?"NOT OK - no width passes":v.pw<pMin-1e-6?"NOT OK - increase":v.pw>=pRec?"OK":"OK - marginal",tab,nC,nA,nX,nMin,nRec,nS,bhW:v.n*v.pw*((v.H+v.dpo)+v.hir)/2*v.tbh*7.85/1e6});
+ return R;
+}
+
+/* ---------- suggested support layout ---------- */
+const layoutRings=v=>suggestRings(v,1).rings;
+function suggestRings(v,plain){
+ const r=(v.D/2-v.gap)/1000,a=r-v.pw/1000,Sx=v.lsMax>0?v.lsMax:5,Ax=v.laMax>0?v.laMax:30,Nc=Math.max(3,Math.round(v.lcMin||3)),n=Math.round(v.n);
+ const Rp=Math.round((r+a)/2*100)/100;                      // pontoon ring at mid-width
+ let k=1;while(Rp/(k+0.5)>Sx&&k<60)k++;                      // deck rings: spacing D = Rp/(k+0.5) <= S, centre gap 2*R1 = D <= S
+ const D=Rp/(k+0.5),Rs=[];for(let i=0;i<k;i++)Rs.push(Math.round((D/2+i*D)*100)/100);Rs.push(Rp);
+ const bnd=i=>i<0?0:i>=Rs.length-1?r:(Rs[i]+Rs[i+1])/2,area=i=>PI*(sq(bnd(i))-sq(bnd(i-1)));
+ const even=x=>Math.ceil(x/2)*2;
+ const N=Rs.map((R,i)=>{const need=Math.max(Math.ceil(2*PI*R/Sx),Math.ceil(area(i)/Ax));
+  if(i===Rs.length-1){const opts=[];if(n%2===0)opts.push(n/2);for(let m=1;m<=8;m++)opts.push(n*m);return opts.find(x=>x>=need)||even(need)}
+  return i===0?Math.max(Nc,need):Math.max(4,even(need))});
+ let rings=Rs.map((R,i)=>[Math.round(R*1000),N[i]]);if(plain)return{rings};
+ for(let it=0;it<80;it++){const Rr=calc(v,rings,3);if(Rr.lgD.okL!=="SAFE"||Rr.lgP.okL!=="SAFE")break;let ch=false;
+  if(Rr.lgD.ok!=="SAFE"){const d=Rr.rings.filter(g=>g.type==="Deck");if(d.length){const g=d.reduce((x,y)=>y.load>x.load?y:x),j=rings.findIndex(x=>x[0]===g.R);rings[j][1]+=j===0?1:2;ch=true}}
+  if(Rr.lgP.ok!=="SAFE"){const j=rings.length-1,cur=rings[j][1];rings[j][1]=n>0&&cur%n===0?cur+n:n>0&&cur*2===n?n:cur+2;ch=true}
+  if(!ch)break}
+ return {rings,rule:`radial spacing ${fmt(D,2)} m ≤ ${fmt(Sx,1)} m; pontoon ring at mid-width ${fmt(Rp,2)} m`};
+}
+/* ---------- automatic design ---------- */
+const ESS=["annex","D","m_prod","rain","rca"];
+const PIPES=[["3\" Sch 80",88.9,7.62,22.32],["3\" Sch 160",88.9,11.13,22.32],["4\" Sch 80",114.3,8.56,21.77],["4\" Sch 120",114.3,11.13,21.77],["5\" Sch 80",141.3,9.53,28.26],["6\" Sch 80",168.3,10.97,42.55]];
+function essErrors(v){const e=[];
+ if(!(v.D>=10000&&v.D<=80000))e.push("Tank diameter: automatic design works from 10,000 to 80,000 mm. For other sizes use Check my sizes");
+ if(!(v.m_prod>=0.5&&v.m_prod<=1.2))e.push("Specific gravity of product: enter a value from 0.5 to 1.2");
+ if(!(v.rain>=0&&v.rain<=500))e.push("Rain or water on deck: enter a depth from 0 to 500 mm");
+ if(!(v.rca>=0&&v.rca<=3))e.push("Corrosion allowance: enter a value from 0 to 3 mm");return e}
+/* equal angles, IS 808: name, depth mm, area cm², I cm⁴, centroid from heel cm, least r cm, kg/m */
+const ANG=[["L65×65×6",65,7.44,29.1,1.81,1.26,5.8],["L75×75×6",75,8.66,45.7,2.06,1.46,6.8],["L75×75×8",75,11.38,59,2.14,1.45,8.9],["L90×90×8",90,13.79,104.2,2.51,1.75,10.8],["L100×100×8",100,15.39,145.1,2.76,1.95,12.1],["L100×100×10",100,19.03,177,2.84,1.94,14.9],["L130×130×10",130,25.06,405.3,3.59,2.57,19.7]];
+const angName=(a,h)=>(ANG.find(x=>Math.abs(x[2]-a)<.02&&(h==null||x[1]===h))||["own section"])[0];
+/* tries pontoon widths, bulkhead numbers and plate sizes; keeps the lightest roof that passes every check */
+function autoDesign(ess,lock,ringsLocked){
+ const v={...DEF};ESS.forEach(k=>v[k]=ess[k]);Object.assign(v,lock);const L=k=>k in lock,set=(k,x)=>{if(!L(k))v[k]=x},Dm=v.D/1000,ext=+v.annex!==1;
+ let rings=ringsLocked;const up=(x,m)=>Math.ceil(x/m-1e-9)*m;
+ set("zrw",0.65);set("Ixx",0);set("Iyy",0);set("Rc",0);set("hdk",0);set("pAuto",1);set("sealw",25);set("foamH",750);set("foamT",6);set("foamO",600);set("lip",150);set("ladW",ext?up(70*Dm,100):0);set("drainW",ext?up(35*Dm,50):0);set("dmisc",up(500+8*Dm,50));set("liveA",ext?0:500);
+ set("rland",v.rain);
+ const big=v.D>=50000;set("angl",big?100:65);set("rimw",big?12.1:5.8);
+ const pipe=p=>{set("pOD",p[1]);set("pT",p[2]);set("slvw",p[3])};
+ const slope=()=>{set("H",Math.max(150,Math.min(450,Math.round(v.pw*.1/50)*50)));set("rise",ceil(v.pw/v.slope,5));set("st1n",2*v.csn);set("pmisc",35*v.n);set("padP",25*v.n);set("tdc",v.tdu-v.rca);if(ext&&v.ladW>0)set("lade",Math.round((v.D/2-v.gap-v.pw)/2000*2)/2)};
+ const ringA=x=>{set("csh",x[1]);set("csa",x[2]);set("csI",x[3]);set("csy",x[1]/10-x[4]);set("st1w",x[6])},frA=x=>{set("fA",x[2]);set("frr",x[5]);set("st2w",x[6])};
+ // smallest radial frames, stiffener angle, frame angle and bulkhead plate that pass the local checks
+ const trim=R=>{const keep={...v};let b=null;const fixA=["csh","csa","csI","csy"].some(L),fixF=L("fA")||L("frr");
+  for(const nf of L("nfr")?[v.nfr]:[1,2,3,4,5]){set("nfr",nf);for(const x of fixA?[null]:ANG){if(x)ringA(x);const q=localChecks(v,R);if(q.out.filter(o=>o.k==="stiff").every(o=>o.u<=.96)){
+    for(const y of fixF?[null]:ANG){if(y)frA(y);if(localChecks(v,R).out.filter(o=>o.k==="frame").every(o=>o.u<=.97)){const w=2*PI*(R.r+R.a)/2000*v.st1n*v.st1w+v.n*v.nfr*frL(v)*v.st2w;if(!b||w<b.w)b={w,v:{...v}};break}}break}}}
+  restore(b?b.v:keep);if(!b)return false;for(const t of [6,8,10,12]){set("tbh",Math.max(t,v.tbh));if(localChecks(v,R).out.find(o=>/^Bulkhead/.test(o.nm)).u<=.97)break}return true};
+ const plOK=(R,u)=>R.loc.out.filter(o=>o.k==="plate"&&!/^Bulkhead/.test(o.nm)).every(o=>o.u<=u);
+ const depth=()=>{set("dpo",v.hir+v.rise);const need=v.H+v.dpo+v.tpt+v.angl;return need};
+ const settle=keep=>{ // weights, rim heights and legs depend on each other
+  slope();if(!keep){set("Wp",228*Math.PI*v.D*v.pw/1e6);set("Wd",65*Math.PI*sq(v.D/2-v.pw)/1e6)}
+  let R;for(let i=0;i<30;i++){const mx=(k,x)=>set(k,keep||i>5?Math.max(v[k],x):x);const o=[v.Wp,v.Wd,v.hir,v.hor].join();if(!L("Wf_test"))v.Wf_test=(v.Wp+v.Wd)/1000;depth();if(!(v.hor>v.H))v.hor=1e4;if(!ringsLocked&&!keep)rings=layoutRings(v);R=calc(v,rings,3);
+   mx("hir",Math.max(450,R.iRec));mx("hor",up(Math.max(R.oMin,depth()),v.zinc));set("proj",v.hor-v.H-v.dpo);const st=v.D<25000?100:500;
+   const mg=1+v.wmar/100;mx("Wp",up(R.wPt*mg,st));mx("Wd",up(R.wDt*mg,st));set("padD",10*R.nDeckLegs);if(!L("Wf_test"))v.Wf_test=(v.Wp+v.Wd)/1000;if(o===[v.Wp,v.Wd,v.hir,v.hor].join())break}
+  return calc(v,rings,3)};
+ const v0ca=v.rca;const base={...v},restore=x=>{for(const k in v)delete v[k];Object.assign(v,x)};
+ const xb=(R,re,m)=>R.ex.out.some(o=>re.test(o.nm)&&o.u>m);
+ const strong=()=>{const R=calc(v,rings,1);const bad=(R.cDeck!=="OK"?4:0)+(R.cRC!=="OK"||/NOT/.test(R.cGov)||R.cPond!=="OK"?1:0)+(R.cConv!=="OK"?8:0)+(!plOK(R,1)||xb(R,/pontoon|top plate|low side/i,1)?2:0);return{R,bad,ex:R.ex.out.reduce((q,o)=>q+(o.nm==="Design rain depth"?0:Math.min(3,Math.max(0,o.u-1))),0)+Math.max(0,R.gD.sig/R.sall-1)*3+Math.min(5,Math.max(0,R.gS.f/R.gS.al-1))+Math.min(5,Math.max(0,R.gB.ut-1))}};
+ const lo=Math.max(1500,.045*v.D),hi=Math.min(.09*v.D+1300,.3*v.D),W=L("pw")?[v.pw]:Array.from({length:11},(_,i)=>Math.round((lo+(hi-lo)*(i/10)**1.4)/50)*50);
+ const good=[];let best=null,near=null;const tdus=L("tdu")?[v.tdu]:[6,7,8,9,10,12,14].filter(t=>t-v.rca>=v.tmin-1e-9);
+ const rims=[[8,10,6,6],[10,12,6,6],[12,16,6,6],[12,16,8,6],[16,20,8,8],[20,25,10,8],[25,32,12,10],[32,40,14,12]];
+ // legs: smallest pipe that works; then weights, rims and strength are settled again with the final legs
+ const finish=c=>{let R;for(const p of L("pOD")||L("pT")?[[0,v.pOD,v.pT,v.slvw]]:PIPES){restore(c.v);rings=c.rings;pipe(p);if(!ringsLocked)rings=suggestRings(v).rings;R=settle(1);if(R.lgD.ok!=="SAFE"||R.lgP.ok!=="SAFE")continue;while(!L("lsMax")&&!ringsLocked&&v.lsMax>2.5&&landDeck(v,R).u>1){v.lsMax-=.5;rings=suggestRings(v).rings;R=settle(1)}if(R.lgD.ok==="SAFE"&&R.lgP.ok==="SAFE")break}
+  if(R.cPin==="NOT OK")set("pinD",up(10*Math.sqrt(R.pinW/R.pinAl/(PI/2))+v.pinCA+1,2));
+  let s=strong();for(let i=0;i<2&&!s.R.loc.ok;i++){if(!trim(s.R))break;settle(1);s=strong()}const q=calc(v,rings,3);return{v:{...v},rings,ok:!s.bad&&s.R.loc.ok&&s.R.ex.out.every(o=>!/NOT/.test(o.ok)||o.nm==="Design rain depth")&&q.oMin<=v.hor&&q.iMin<=v.hir&&q.cWP==="OK"&&q.cWD==="OK"&&q.lgD.ok==="SAFE"&&q.lgP.ok==="SAFE"&&q.cTSG==="OK"&&!/NOT/.test(q.cd+q.cp+q.cl+q.cPin)&&(+v.annex!==1||q.c2W==="OK")}};
+ let last=null;
+ const lsF=tdu=>{for(const s of [5,4.5,4,3.5,3,2.5]){const t=(tdu-v0ca)/10,q=(1.4*7.85*tdu+Math.max(ext?v.live:Math.max(v.lf1,v.pfe)*102,v.rland))/1e4,x=strip(q,s*100,t,v.E,v.nu);if(x.sm<=.97*v.fall*v.je&&x.sm+x.sb<=.97*.9*v.fyr*v.conv)return s}return 2.5};
+ for(const tdu of tdus){if(!L("lsMax"))base.lsMax=lsF(tdu);
+  for(const pw of W){
+   // lightest flotation solution for this width
+   const flot=(rm,cs)=>{let b=null;const r=v.D/2-v.gap,nA=Math.max(8,up(2*PI*r/1000/v.zamax,v.zmult)),nX=floor(2*PI*r/1000/v.zamin,2);const ns=[];if(L("n"))ns.push(v.n);else for(let n=nA;n<=Math.max(nX,nA)&&ns.length<9;n+=v.zmult)ns.push(n);
+    for(const n of ns){restore(base);set("tdu",tdu);set("pw",pw);set("n",n);set("tor",rm[0]);set("tir",rm[1]);set("tpb",rm[2]);set("tpt",rm[3]);set("csn",cs);set("nfr",1);set("tbh",6);ringA(ANG[pw>3500?1:0]);frA(ANG[0]);pipe(PIPES[0]);const R=settle();const w=R.wPt+R.wDt;if(v.hir>(big?1300:1000)||v.hor>2200)continue;if(!b||w<b.w)b={w,v:{...v},rings}}
+    return b};
+   let ok=null,fail=0;
+   for(let i=0;i<rims.length;i++){if(!ext&&!L("tpb")&&rims[i][2]-v0ca<v.tmin-1e-9)continue;const tb=Math.min(rims[i][2],rims[i][3]+1)-v0ca,cs=Math.max(1,Math.ceil(pw/Math.min(1150,10*tb/10*Math.sqrt(v.fpb*v.fyr*v.conv/.0375)*.97))-1)+(i>3?1:0);let b=flot(rims[i],cs);if(!b){break}if(best&&b.w>=best.w)break;
+    restore(b.v);rings=b.rings;let s=strong();if(!s.bad&&s.R.gS.f<=.985*s.R.gS.al){if(!trim(s.R))s.bad=1;else{settle(1);s=strong();if(!s.R.loc.ok&&trim(s.R)){settle(1);s=strong()}if(!s.R.loc.ok)s.bad|=1;b={w:s.R.wPt+s.R.wDt,v:{...v},rings};if(best&&b.w>=best.w)break}}if(!near||s.ex<near.ex)near={...b,ex:s.ex};if(!s.bad&&!xb(s.R,/pontoon/i,.975)&&s.R.gD.sig<=.985*s.R.sall&&s.R.gS.f<=.985*s.R.gS.al){ok=b;good.push(b);break}if((s.bad&4)&&++fail>=1)break}
+   if(ok&&(!best||ok.w<best.w))best=ok}
+  good.sort((x,y)=>x.w-y.w);for(const c of good.splice(0,8)){const f=finish(c);if(f.ok)return f;last=last||f}good.length=0;best=null}
+ if(last)return last;if(near)return{...finish(near),ok:false};return null}
+/* ---------- inputs panel ---------- */
+const HINT={
+ annex:R=>({t:R.isH?"Annex H: internal floating roof":"Annex C: external floating roof",s:`Design SG ${fmt(R.mD,2)}, the lower of product SG and 0.7`}),
+ pw:R=>({t:R.pMin==null?"No width passes":`Min ${fmt(R.pMin,0)} · recommended ${fmt(R.pRec,0)} mm`,s:R.pS,use:R.pRec}),
+ hor:R=>({t:`Min ${fmt(R.oMin,0)} · recommended ${fmt(R.oRec,0)} mm`,s:R.oS,use:R.oRec}),
+ hir:R=>({t:`Min ${fmt(R.iMin,0)} · recommended ${fmt(R.iRec,0)} mm`,s:R.iS,use:R.iRec}),
+ n:R=>({t:R.nMin==null?"No n in the table passes":`Min ${R.nMin} · recommended ${R.nRec}`,s:R.nS,use:R.nRec}),
+ Wp:R=>({t:`Calculated total ${fmt(R.wPt,0)} kg`,s:`Input ${(S.v.Wp/R.wPt-1>=0?"+":"")}${fmt((S.v.Wp/R.wPt-1)*100,1)}%`,use:Math.ceil(R.wPt),soft:1}),
+ Wd:R=>({t:`Calculated total ${fmt(R.wDt,0)} kg`,s:`Input ${(S.v.Wd/R.wDt-1>=0?"+":"")}${fmt((S.v.Wd/R.wDt-1)*100,1)}%`,use:Math.ceil(R.wDt),soft:1}),
+ Rc:R=>({t:`Calculated ${fmt(R.RcCalc,0)} mm`,s:!(S.v.Rc>0)?"Using calculated":R.cRcIn==="OK"?"OK":"Differs from calc.",use:S.v.Rc>0?0:null}),
+ Ixx:R=>({t:`Calculated ${fmt(R.IxCalc,0)} cm⁴`,s:!(S.v.Ixx>0)?"Using calculated":R.cIx==="OK"?"OK":"NOT OK - above calculated",use:S.v.Ixx>0?0:null}),
+ Iyy:R=>({t:`Calculated ${fmt(Math.min(...R.cases.map(c=>c.sec.Iy)),0)} cm⁴`,s:!(S.v.Iyy>0)?"Using calculated":S.v.Iyy>1.02*Math.min(...R.cases.map(c=>c.sec.Iy))?"NOT OK - above calculated":"OK",use:S.v.Iyy>0?0:null}),
+ dpo:R=>({t:`Hir + rise = ${fmt(R.d1,0)} · max ${fmt(R.d2,0)} mm`,s:R.d1>R.d2?"Exceeds outer rim":Math.abs(S.v.dpo-R.d1)<1?"Matches":"Differs from calc.",use:R.d1}),
+ rise:R=>({t:`Min for 1:${S.v.slope} slope = ${fmt(R.qrc,0)} mm`,s:S.v.rise>=R.qrc?`OK - slope 1:${fmt(S.v.pw/S.v.rise,0)}`:"Too flat",use:R.qrc}),
+ proj:R=>({t:`Geometry gives ${fmt(R.qpa,0)} · min ${fmt(R.qpm,0)} mm`,s:R.qpa<R.qpm?"NOT OK - below min.":Math.abs(S.v.proj-R.qpa)<1?"Matches":"Differs from geometry",use:R.qpa}),
+ lip:R=>({t:`Min weld + clearance + lap = ${fmt(R.qlm,0)} mm`,s:S.v.lip>=R.qlm?"OK":"Too short",use:R.qlm})
+};
+const ESSL={annex:"Type of roof",D:"Tank inside diameter",m_prod:"Specific gravity of product",rain:"Rain or water on deck",rca:"Corrosion allowance, deck and pontoon"};
+const isAuto=()=>S.mode==="auto";
+function buildInputs(){
+ const U=Object.fromEntries(G.flatMap(g=>g.f.map(f=>[f[0],f[2]]))),open=[...document.querySelectorAll("#inputs details[open]")].map(d=>d.id),had=!!$("rest");
+ const ess=`<div class="ess"><h3>Your inputs</h3>${ESS.map(k=>`<div class="f" id="e-${k}"><label for="in-${k}">${ESSL[k]}</label>${k==="annex"?`<select id="in-annex"><option value="0"${+S.v.annex===1?"":" selected"}>External (open top)</option><option value="1"${+S.v.annex===1?" selected":""}>Internal (fixed roof)</option></select>`:`<input id="in-${k}" type="number" step="any" inputmode="decimal" class="key" value="${S.v[k]??""}"><span class="u">${U[k]}</span>`}</div>`).join("")}</div>`;
+ const fld=f=>`<div class="f" id="f-${f[0]}"><label for="in-${f[0]}">${esc(f[1])}</label><input id="in-${f[0]}" type="number" step="any" inputmode="decimal" class="${f[4]&&!isAuto()?"key":""}" value="${S.v[f[0]]??""}"><span class="u">${esc(f[2])}</span><div class="st" id="s-${f[0]}"></div>${HINT[f[0]]?`<div class="hint" id="h-${f[0]}"></div>`:""}</div>`;
+ const grp=G.map((g,gi)=>`<details class="g" id="g${gi}"${had?open.includes("g"+gi)?" open":"":!isAuto()&&g.open?" open":""}><summary>${esc(g.t.replace(/^Step \w+ · /,""))}</summary><div class="gd">${esc(g.d)}</div>${g.f.filter(f=>!ESS.includes(f[0])).map(fld).join("")}</details>`).join("");
+ $("inputs").innerHTML=ess+(isAuto()?`<div id="dsT" role="status"></div><details id="rest"${open.includes("rest")?" open":""}><summary>All other values (optional changes)</summary><div class="hd">The software fills these in. Type a value to fix it; the rest of the roof is then designed around it. Clear the box to go back to automatic.</div>${grp}</details>`:grp);
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));
+ $("modeT").textContent=isAuto()?"Enter these values. The software designs the roof.":"Enter every size yourself. The software checks them.";marks()}
+function marks(){const L=Object.keys(S.lock);
+ G.forEach(g=>g.f.forEach(([k])=>{const e=$("s-"+k),f=$("f-"+k);if(!e)return;const m=isAuto()&&k in S.lock;f.classList.toggle("mine",m);const t=!isAuto()?"":m?`<span class="warn">Set by you</span><button type="button" data-auto="${k}">Back to automatic</button>`:"";if(e.innerHTML!==t)e.innerHTML=t}));
+ if(isAuto()&&$("dsT")){const n=L.length+(S.ringLock?1:0);$("dsT").innerHTML=(S.busy?`<span class="warn">Designing…</span>`:S.dsn==null?"":S.dsn?`<span class="ok">Roof designed</span>${+S.v.annex!==1&&S.v.rain<250?` <span class="bad">Rain depth is below the API minimum of 250 mm. Less is accepted only with emergency roof drains.</span>`:""}`:`<span class="bad">No size tried passes every check</span> The closest one is shown.`)+(n?` ${n} value${n>1?"s":""} set by you. <button type="button" id="autoAll">Make all automatic</button>`:"")}}
+function redesign(wait=500){clearTimeout(render.h);S.busy=true;marks();render.h=setTimeout(()=>{
+ const er=essErrors(S.v).concat(G.flatMap(g=>g.f).filter(f=>f[0] in S.lock&&!isFinite(S.lock[f[0]]??NaN)).map(f=>f[1]+": enter a number"));
+ if(S.ringLock&&S.rings.some(g=>!(+g[0]>0&&+g[1]>=1)))er.push("Support ring: enter a radius and number of legs for every ring");
+ S.busy=false;S.dsn=null;
+ if(!er.length){let d=null;try{d=autoDesign(S.v,S.lock,S.ringLock?S.rings.map(r=>r.slice()):null)}catch(x){}
+  if(d){S.v=d.v;S.rings=d.rings;S.dsn=d.ok;const a=document.activeElement;for(const k in DEF){const e=$("in-"+k);if(e&&e!==a)e.value=S.v[k]??""}}
+  else er.push(Object.keys(S.lock).length?"No roof could be laid out with the values set by you. Make some of them automatic again":"No roof could be laid out for these inputs")}
+ render(er);marks()},wait)}
+function hints(R){
+ for(const k in HINT){const el=$("h-"+k);if(!el)continue;if(isAuto()&&!(k in S.lock)){el.innerHTML="";continue}const h=HINT[k](R);
+  el.innerHTML=`<span>${esc(h.t)}</span>${h.s?`<span class="${h.soft?"warn":cls(h.s)}">${esc(h.s)}</span>`:""}${h.use!=null&&h.use!==S.v[k]?`<button type="button" data-use="${k}" data-val="${h.use}">Use ${fmt(h.use,k==="bt"?1:0)}</button>`:""}`}
+}
+
+/* ---------- sketch ---------- */
+function sketch(R){
+ const v=S.v,svg=$("sketch");
+ const xL=-v.gap-1500,xR=v.pw+v.lip+1900,yB=-560,yT=v.hor+330;
+ const Wv=1000,VE=Math.max(1,((xR-xL)/(yT-yB))/2.5),Hv=Math.round(Wv*(yT-yB)*VE/(xR-xL));
+ svg.setAttribute("viewBox",`0 0 ${Wv} ${Hv}`);
+ const X=x=>(x-xL)/(xR-xL)*Wv,Y=y=>Hv-(y-yB)*VE/(xR-xL)*Wv;
+ const ink="var(--ink)",tl="var(--teal)",cl="var(--cl)",mu="var(--mut)";
+ const L=(pts,c=ink,w=3,da="")=>`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:""} stroke-linejoin="round"/>`;
+ const T=(x,y,s,o={})=>`<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" font-size="${o.fs||14}" fill="${o.c||ink}" text-anchor="${o.a||"middle"}" font-weight="${o.w||500}"${o.rot?` transform="rotate(-90 ${X(x).toFixed(1)} ${Y(y).toFixed(1)})"`:""}>${esc(s)}</text>`;
+ const dimH=(x1,x2,y,lab,ext=[])=>ext.map(e=>L([[e[0],e[1]],[e[0],y-40]],mu,1)).join("")+`<line x1="${X(x1)}" y1="${Y(y)}" x2="${X(x2)}" y2="${Y(y)}" stroke="${cl}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`+T((x1+x2)/2,y-75/VE*((xR-xL)/Wv)/((xR-xL)/Wv),lab,{c:cl,w:700,fs:15});
+ const dimV=(x,y1,y2,lab,side=-1)=>`<line x1="${X(x)}" y1="${Y(y1)}" x2="${X(x)}" y2="${Y(y2)}" stroke="${cl}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`+`<text x="${(X(x)+side*8).toFixed(1)}" y="${((Y(y1)+Y(y2))/2+5).toFixed(1)}" font-size="15" fill="${cl}" font-weight="700" text-anchor="${side<0?"end":"start"}">${esc(lab)}</text>`;
+ const ext=(x1,y,x2)=>L([[x1,y],[x2,y]],mu,1);
+ const H=v.H,d=v.dpo,hi=v.hir,ho=v.hor,W=v.pw,dk=v.pw+v.lip,Hd=v.H+(v.hdk||0);
+ const lv=Hd+(S.lv==="hB3"?R.hSag:R[S.lv]),lvl={hA3:`Normal flotation (SG ${fmt(R.mD,2)})`,hB3:`${fmt(v.rain,0)} mm ${R.isH?"water on deck":"rain on roof"} (SG ${fmt(R.mD,2)})`,hC3:`Deck + 2 compartments punctured (SG ${fmt(R.mD,2)})`}[S.lv];
+ const lim=v.zr*ho;
+ let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="${cl}"/></marker></defs>`;
+ // liquid
+ s+=`<rect x="${X(-v.gap)}" y="${Y(lv)}" width="${X(xR-60)-X(-v.gap)}" height="${Y(yB+40)-Y(lv)}" fill="var(--teal)" opacity=".14"/>`;
+ // pontoon fill
+ s+=`<polygon points="${[[0,0],[W,H],[W,H+hi],[0,H+d]].map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="var(--sf2)"/>`;
+ s+=L([[-v.gap,yB+40],[-v.gap,ho+260]],mu,5)+T(-v.gap-30,ho+150,"Tank shell",{a:"end",c:mu,fs:13});
+ s+=L([[0,0],[0,ho]],ink,3.5)+L([[0,ho],[v.angl*3,ho]],ink,3)+L([[0,0],[W,H]],ink,3)+L([[W,Hd],[dk,Hd]],ink,3)+L([[0,H+d],[W,H+hi]],ink,3)+L([[W,H],[W,H+hi]],ink,3.5)+L([[dk,Hd],[xR-60,Hd]],ink,2.4);
+ s+=L([[-v.gap-560,Hd],[xR-60,Hd]],mu,1,"6 5");
+ s+=L([[-v.gap,lv],[xR-60,lv]],tl,2.4,"10 6")+T(xR-70,lv+30,`Product level: h = ${fmt(S.lv==="hB3"?R.hSag:R[S.lv],1)} mm above deck underside`,{a:"end",c:tl,w:700,fs:14});
+ s+=L([[-v.gap,lim],[0,lim]],cl,1.5,"3 3")+T(-v.gap-30,lim-6,`${Math.round(v.zr*100)}% limit`,{a:"end",c:cl,fs:12});
+ s+=T(W*0.62,H*0.62-90,`Bottom ${v.tpb} thk`,{c:mu,fs:13})+T(W/2,H+(d+hi)/2+45,`Top ${v.tpt} thk`,{c:mu,fs:13})+T(30,ho+40,`Outer rim ${v.tor} thk`,{a:"start",c:mu,fs:13})+T(W-40,H+hi-70,`Inner rim ${v.tir} thk`,{a:"end",c:mu,fs:13})+T(dk+(xR-60-dk)/2,Hd-80,`Deck ${v.tdu} thk`,{c:mu,fs:13});
+ s+=T(W/2,H+d*0.35,`${v.n} bulkheads · ${fmt(2*PI*R.r/1000/v.n,2)} m apart at outer rim`,{c:mu,fs:13});
+ // dims
+ const yd=-300;
+ s+=L([[0,0],[0,yd-40]],mu,1)+L([[W,H],[W,yd-40]],mu,1)+L([[-v.gap,yB+40],[-v.gap,yd-40]],mu,1);
+ s+=`<line x1="${X(0)}" y1="${Y(yd)}" x2="${X(W)}" y2="${Y(yd)}" stroke="${cl}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`+T(W/2,yd-150,`Pontoon width ${fmt(W,0)}`,{c:cl,w:700,fs:15});
+ s+=`<line x1="${X(-v.gap)}" y1="${Y(yd)}" x2="${X(0)}" y2="${Y(yd)}" stroke="${cl}" stroke-width="1.4"/>`+T(-v.gap/2,yd+70,fmt(v.gap,0),{c:cl,w:700,fs:14});
+ s+=L([[dk,Hd],[dk,H-260]],mu,1)+`<line x1="${X(W)}" y1="${Y(H-220)}" x2="${X(dk)}" y2="${Y(H-220)}" stroke="${cl}" stroke-width="1.4"/>`+T(W+v.lip/2,H-380,fmt(v.lip,0),{c:cl,w:700,fs:14});
+ const xo=-v.gap-900,xh=-v.gap-420;
+ s+=ext(0,0,xo-40)+ext(0,ho,xo-40)+ext(0,H+d,xh-40);
+ s+=dimV(xo,0,ho,fmt(ho,0))+dimV(xh,0,H,fmt(H,0))+dimV(xh,H,H+d,fmt(d,0));
+ const xi=W-260;s+=ext(W,H+hi,xi-60)+dimV(xi,H,H+hi,`Inner rim ${fmt(hi,0)}`);
+ s+=T(80,yB+30,`Tank ID ${fmt(v.D,0)} · pontoon OD ${fmt(R.A*1000,0)} · ID ${fmt(R.B*1000,0)}`,{a:"start",c:mu,fs:13});
+ // radial frame (posts and diagonals) and ring stiffener angles, at the stiffener lines
+ {const np=(v.csn||0)+1,bp=W/np,bot=i=>[i*bp,H*i/np],top=i=>[i*bp,H+d+(hi-d)*i/np];
+  if(v.nfr>0){for(let i=1;i<np;i++)s+=L([bot(i),top(i)],mu,1.6,"7 4");for(let i=0;i<np;i++)s+=L(i<np/2?[bot(i),top(i+1)]:[top(i),bot(i+1)],mu,1.6,"7 4")}
+  const ang=(p0,p1,dn,tag)=>{const dx=p1[0]-p0[0],dy=p1[1]-p0[1],Lp=Math.hypot(dx,dy),ux=dx/Lp,uy=dy/Lp,nx=-uy*dn,ny=ux*dn,h=v.csh||65;let o="";for(let i=1;i<np;i++){const f=i/np,x=p0[0]+dx*f,y=p0[1]+dy*f,tx=x+nx*h,ty=y+ny*h;o+=L([[x,y],[tx,ty],[tx+ux*h,ty+uy*h]],tl,3);const gx=x+nx*h*.55+ux*(h+190),gy=y+ny*h*.55+uy*(h+190);o+=`<g><circle cx="${X(gx).toFixed(1)}" cy="${(Y(gy)-5).toFixed(1)}" r="13" fill="var(--sf)" stroke="${tl}" stroke-width="1.5"/>`+T(gx,gy,tag+i,{c:tl,w:800,fs:12})+`</g>`}return o};
+  if(v.csn>0){s+=ang([0,0],[W,H],1,"B")+ang([0,H+d],[W,H+hi],-1,"T");
+}
+}
+ svg.innerHTML=s;
+ $("skNote").textContent=`Showing ${lvl}. Vertical scale ×${fmt(VE,1)}. Dimensions in mm, taken live from the inputs.${v.csn>0?` Ring stiffeners ${angName(v.csa,v.csh)}: T1${v.csn>1?"–T"+v.csn:""} on the top plate and B1${v.csn>1?"–B"+v.csn:""} on the bottom plate, numbered from the outer rim, ${fmt(Math.hypot(v.pw,d-hi)/(v.csn+1),0)} mm and ${fmt(Math.hypot(v.pw,H)/(v.csn+1),0)} mm apart along each plate.`:""}${v.nfr>0?` Dashed lines: radial frame posts and diagonals, ${v.nfr} per compartment, ${angName(v.fA)}.`:""}`;
+}
+
+/* ---------- tabs ---------- */
+const TABS=[["overview","Overview"],["sizing","Sizing"],["buoyancy","Buoyancy"],["stability","Stability"],["stress","Stress"],["section","Section properties"],["arr3d","3-D arrangement"],["local","Plates & stiffeners"],["extra","Landed roof & uneven rain"],["tilting","Tilting"],["supports","Supports"],["weight","Weight"],["report","Report"]];
+const rowsT=(rows,head=["Item","Symbol","Value","Unit","Basis"])=>`<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="s">${esc(r[1]||"")}</td><td class="n">${typeof r[2]==="number"?fmt(r[2],r[4]??1):r[6]?esc(r[2]):badge(r[2])}</td><td class="s">${esc(r[3]||"")}</td><td class="r">${esc(r[5]||"")}</td></tr>`).join("")}</tbody></table></div>`;
+function checksList(R){
+ const v=S.v,D=R.gD,F=R.gS,B=R.gB,pc=x=>fmt(x*100,0)+"%";return [
+  ["Outer rim height",`${fmt(v.hor,0)} mm vs minimum ${fmt(R.oMin,0)} (${R.oGr[0]})`,R.oS],["Inner rim height",`${fmt(v.hir,0)} mm vs minimum ${fmt(R.iMin,0)} (${R.iGr[0]})`,R.iS],
+  ["Pontoon width",`${fmt(v.pw,0)} mm vs minimum ${R.pMin==null?"none found":fmt(R.pMin,0)}`,R.pS],["No. of bulkheads",`${v.n} vs recommended ${R.nRec??"—"}`,R.nS],
+  ["Rain water held on deck",R.gRn?`edge depth ${fmt(R.hwS,0)} vs inner rim above deck ${fmt(v.hir-v.hdk,0)} mm`:"no water case",R.cPond],["Deck and pontoon equilibrium","solver converged for every case",R.cConv],
+  ["Deck stress",`max σ ${fmt(D.sig,1)} vs ${fmt(R.sall,0)} kg/cm² (${D.lb})`,R.cDeck],
+  ["Adopted pontoon weight",`${fmt(v.Wp,0)} vs calculated ${fmt(R.wPt,0)} kg`,R.cWP],["Adopted deck weight",`${fmt(v.Wd,0)} vs calculated ${fmt(R.wDt,0)} kg`,R.cWD],
+  ["Pontoon stress, compression + bending",`${fmt(F.f,0)} vs ${fmt(F.al,0)} kg/cm² (${F.lb})`,R.cRC],
+  ["Pontoon ring buckling",`FS·q/Fcr = ${pc(B.ut)} (${B.lb})`,R.cGov],
+  ...(v.Ixx>0?[["Entered Ixx",`${fmt(v.Ixx,0)} vs calculated ${fmt(R.IxCalc,0)} cm⁴`,R.cIx]]:[]),...(v.Rc>0?[["Entered Rc",`${fmt(v.Rc,0)} vs calculated ${fmt(R.RcCalc,0)} mm`,R.cRcIn]]:[]),
+  ...R.loc.out.map(x=>[x.nm,isFinite(x.u)?`${fmt(x.u*100,0)}% of limit${x.lc?` (${x.lc})`:""}`:"",x.ok]),
+  ...R.ex.out.map(x=>[x.nm,x.txt,x.ok]),
+  ["Free board, punctured + tilt",`${fmt(R.fb,0)} mm`,R.cfb],["Tilt at all specific gravities, both rims",`within ${fmt(v.zr,2)} × rim height (water test ${fmt(R.zw,2)})`,R.cTSG],
+  ...(R.slopeDry?[["Pontoon bottom slope","part of the slope is out of the liquid; levels are approximate","OK - marginal"]]:[]),
+  ["Pontoon depth fits outer rim",`${fmt(R.d1,0)} ≤ ${fmt(R.d2,0)} mm`,R.cd],["Outer rim projection",`${fmt(R.qpa,0)} ≥ ${fmt(R.qpm,0)} mm`,R.cp],["Bottom plate projection",`${fmt(v.lip,0)} ≥ ${fmt(R.qlm,0)} mm`,R.cl],
+  ...[["Deck",R.lgD],["Pontoon",R.lgP]].flatMap(([n,l])=>[[n+" support legs, slenderness",`k·L/r ${fmt(l.lr,1)} ≤ ${fmt(v.slm,0)}`,l.okL],[n+" support legs, axial",`${fmt(l.ic,1)} vs ${fmt(l.al,1)} kg/cm²`,l.okA],[n+" support legs, axial + bending",`${fmt(l.ic/l.al,2)} + ${fmt(l.fb/R.sbcA,2)} = ${fmt(l.ir,2)} ≤ 1`,l.okB]])]
+  .concat(v.pinD>0?[["Pin shear",`τ ${fmt(R.pinT,1)} vs ${fmt(R.pinAl,1)} kg/cm²`,R.cPin]]:[]).concat(R.isH?[["Floats at 2 × dead weight + friction",`${fmt(R.o2,0)} ≤ ${fmt(v.hor,0)} outer, ${fmt(R.i2,0)} ≤ ${fmt(v.hir,0)} mm inner`,R.c2W]]:[]);
+}
+/* landed roof, two men and uneven rain */
+const EXG=[["min","Minimum thickness and rain depth"],["land","Roof standing on its legs"],["men","Two men on a small area"],["rain","Uneven rain and ladder"]];
+const EXTXT=(v,R)=>`Landed roof: deck strip between legs, ${fmt(R.ld.L/100,2)} m, held at both ends, with dead load plus ${fmt(R.LuD,0)} kg/m². Two men: ${fmt(R.men.P,0)} kg on 0.1 m². ${v.rain>0?`Uneven rain: all the water of ${fmt(v.uf*100,0)}% of the tank area on one side of the deck, with the ladder off centre.`:""}`;
+const exT=(R,tag="h3")=>EXG.map(([k,t])=>{const L=R.ex.out.filter(o=>o.k===k);return L.length?`<${tag}>${t}</${tag}><table><thead><tr><th>Check</th><th>Values</th><th>Use of limit</th><th>Result</th></tr></thead><tbody>${L.map(o=>`<tr><td>${esc(o.nm)}</td><td>${esc(o.txt)}</td><td>${o.u>0&&isFinite(o.u)&&o.nm!=="Rain running to the low side"?fmt(o.u*100,0)+"%":"–"}</td><td><span class="${cls(o.ok)}">${esc(o.ok)}</span></td></tr>`).join("")}</tbody></table>`:""}).join("");
+/* local plate, stiffener and frame checks */
+const LOCTXT=v=>`Corroded thicknesses. Plates: clamped rectangular panel between ring stiffeners and radial frames (Roark). Rims and bulkheads: vertical strip fixed top and bottom under triangular liquid pressure, M = p·h²/20. Bottom and rim plates are also checked for bending combined with the ring compression, equivalent stress ≤ 0.9·Fy. Ring stiffeners: angle with effective plate, continuous over bulkheads and ${fmt(v.nfr,0)} radial frame${v.nfr===1?"":"s"} per compartment, with the ring compression at their level (IS 800:2007, 11.5.2). Member stability for buckling in the plane of bending (the plate prevents buckling out of it): fa/fac + K·Cm·fbm/Fb ≤ 1, with fac = 0.6·fcd (11.3.1; fcd from 7.1.2.1, buckling class c, γm0 = ${fmt(v.gm0??1.1,2)}), K = 1 + (λ − 0.2)·n ≤ 1 + 0.8·n, n = fa/fac, Cm = 0.68 (Table 18, continuous span with uniform load, Ms/Mh = 0.6) and fbm from M = 0.1·q·s². Member strength at supports: fa/0.6·Fy + fb/Fb ≤ 1, fb from M = 0.1·q·s²/(1 − 0.25·fa/fcc), which covers two flooded compartments beside loaded ones. Slenderness ≤ 180, deflection ≤ span/325. Radial frames: pin-jointed trusses on the two rims that carry the stiffener loads, solved for every liquid level and the landed roof with the diagonals in either direction; axial stress ≤ fac = 0.6·fcd (IS 800:2007, 11.3.1 and 11.3.4), fcd from 7.1.2.1 with buckling class c and the equivalent slenderness λe of 7.5.1.2 for a single angle loaded through one leg (Table 12, ${(v.frFix||0)>0?"fixity "+fmt(v.frFix,2):"hinged ends"}).`;
+function locT(R,k){const L=R.loc.out.filter(x=>x.k===k),n=(x,d)=>x==null||!isFinite(x)?"–":fmt(x,d),
+ cols=k==="plate"?[["Pressure (kg/cm²)",x=>n(x.q,4)],["Span (cm)",x=>n(x.span,1)],["t (cm)",x=>n(x.t,2)],["Bending fb (kg/cm²)",x=>n(x.fb,0)],["Allowable",x=>n(x.al,0)],["Combined",x=>n(x.e,0)],["Limit",x=>x.e==null?"–":n(R.loc.Fe,0)],["Deflection (mm)",x=>x.d==null?"–":n(x.d*10,1)]]
+ :k==="stiff"?[["Load (kg/cm²)",x=>n(x.q,4)],["Span (cm)",x=>n(x.span,0)],["Z (cm³)",x=>n(x.Z,1)],["fa (kg/cm²)",x=>n(x.fa,0)],["fac",x=>n(x.sac,0)],["fb (kg/cm²)",x=>n(x.fb,0)],["Fb",x=>n(x.al,0)],["Slenderness",x=>n(x.lam,0)],["Deflection (mm)",x=>x.d==null?"–":n(x.d*10,1)]]
+ :[["Force (kg)",x=>n(x.F,0)],["Length (cm)",x=>n(x.span,0)],["L/rvv",x=>n(x.lam,0)],["λe (7.5.1.2)",x=>n(x.lE,3)],["Stress (kg/cm²)",x=>n(x.f,0)],["Allowable",x=>n(x.al,0)]];
+ return L.length?`<div class="scroll"><table><thead><tr><th style="width:22%">Part</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th>Use</th><th>Result</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nm)}${x.lc?`<br><small>${esc(x.lc)}</small>`:""}</td>${cols.map(c=>`<td class="n rs">${c[1](x)}</td>`).join("")}<td class="n rs">${isFinite(x.u)?fmt(x.u*100,0)+"%":"–"}</td><td class="${x.u<=1?"rok":"rbad"}">${badge(x.ok)}</td></tr>`).join("")}</tbody></table></div>`:""}
+/* shared result tables: one column per load case */
+function caseT(R,rows,cl=""){return `<div class="scroll"><table${cl}><thead><tr><th style="width:26%">Item</th><th>Symbol</th>${R.cases.map(c=>`<th>${esc(c.lb)}</th>`).join("")}<th>Unit</th></tr></thead><tbody>${rows.map(([n,s,f,d,u])=>`<tr><td>${n}</td><td class="s">${s}</td>${R.cases.map(c=>{const x=f(c);return `<td class="n rs">${typeof x==="number"?fmt(x,d):esc(x)}</td>`}).join("")}<td class="s">${u}</td></tr>`).join("")}</tbody></table></div>`}
+const okT=b=>b?"OK":"NOT OK";
+const ROWS={
+ deck:R=>[["Deck thickness","t",c=>c.t*10,1,"mm"],["Deck sag at centre","b",c=>c.b,2,"cm"],["Product level above deck underside","h",c=>c.flood?"flooded":c.dk.L,2,"cm"],["Water depth at deck edge","hw",c=>c.flood?"–":c.dk.hw,2,"cm"],["Net pressure at centre","p(0)",c=>c.dk.pc,6,"kg/cm²"],["Net pressure at edge","p(a)",c=>c.dk.pe,6,"kg/cm²"],["Mean net pressure","p",c=>c.dk.pm,6,"kg/cm²"],["Volume of sag ÷ (π·a²·b)","",c=>c.dk.vf,3,""],["Taut zone, radius ÷ a","",c=>c.dk.rw,2,""],["Buoyancy less load","",c=>c.flood?"–":Math.abs(c.dk.bal)<.5?0:c.dk.bal,1,"kg"]],
+ str:R=>[["Stress at centre","σc",c=>c.sc,1,"kg/cm²"],["Radial stress at edge","σb",c=>c.sb,1,"kg/cm²"],["Largest stress","σ",c=>c.sig,1,"kg/cm²"],["Allowable","σall",c=>R.sall,1,"kg/cm²"],["Check","",c=>okT(c.sig<=R.sall),0,""],["Pull on pontoon","N = σb·t",c=>c.N,2,"kg/cm"]],
+ ring:R=>[["Hoop force from deck pull","N·a",c=>c.N*R.sa,0,"kg"],["Hoop force from liquid pressure","",c=>c.FxL,0,"kg"],["Total hoop force","P",c=>c.P,0,"kg"],["Effective area","Ae",c=>c.Aef,1,"cm²"],["Moment of inertia, effective section","Ix",c=>c.sec.Ix,0,"cm⁴"],["Compression  P/Ae","fa",c=>c.fa,1,"kg/cm²"],["Twist from offset deck pull, weight and buoyancy","T",c=>c.M0,0,"kg·cm/rad"],["Share carried by ring bending","",c=>c.relief,2,""],["Bending stress from twist","fb1",c=>c.fb1,1,"kg/cm²"],["Bending moment at flooded compartments","M2",c=>c.flood?c.M2:"–",0,"kg·cm"],["Bending stress at flooded compartments","fb2",c=>c.flood?c.fb2:"–",1,"kg/cm²"],["Total  fa + fb1 + fb2","f",c=>c.f,1,"kg/cm²"],["Allowable","",c=>c.al,0,"kg/cm²"],["Check","",c=>okT(c.f<=c.al),0,""]],
+ buck:R=>[["Ix for bending out of plane  Ix − Ixy²/Iy","Ixe",c=>c.Ib,0,"cm⁴"],["Iy","Iy",c=>c.Iy,0,"cm⁴"],["Torsion constant","J",c=>c.jj.J,0,"cm⁴"],["E·Ixe/(G·J)","λ",c=>c.lam,3,""],["Critical waves round the ring","m",c=>c.mc,0,""],["Bending + torsion term","",c=>c.F1,1,"kg/cm"],["Liquid support term","",c=>c.F2,1,"kg/cm"],["Out-of-plane capacity","Fcr,o",c=>c.Fo,1,"kg/cm"],["In-plane capacity","Fcr,i",c=>c.Fi,1,"kg/cm"],["Load per unit length at deck edge  P/a","q",c=>c.q,1,"kg/cm"],["Utilisation  FS·q/Fcr","",c=>c.ut*100,0,"%"],["Check","",c=>okT(c.ut<=1),0,""]]
+};
+const TXT={
+ deck:R=>`The deck is solved as a large-deflection circular membrane (Föppl equations) with the true pressure at every radius: deck weight + water depth × its density − product pressure. Water is heavier than product, so the load gathers where the deck sags. The deck edge is ${+S.v.edge===1?"rigid (upper bound on stress)":"held by the elastic pontoon ring, and plate that would go into hoop compression is allowed to wrinkle"+(+S.v.edge===2?". The deck stresses shown and checked are the larger of this result and the result with a rigid edge, which is what the sample calculations use; sag and levels are from the elastic edge":"")}. In the punctured case the deck hangs under its weight less its own buoyancy.`,
+ ring:`Effective widths for strength, AISI S100-16 Appendix 1, Section 1.1(a), Eqs. 1.1-1 to 1.1-4: be = ρ·b, ρ = (1 − 0.22/λ)/λ when λ > 0.673 and 1 otherwise, λ = √(Fy/Fcr), Fcr = k·π²E/[12(1 − μ²)]·(t/b)² with k = 4. The stress f is taken as Fy, since the pontoon ring is held against overall buckling by the bulkheads and frames (ring buckling is checked separately). The allowable compressive stress is Fy/Ωc with Ωc = 1.80 (AISI S100-16, E2), entered as 0.556 × yield. The twist T is the moment about the section centroid of the deck pull and deck weight at the inner rim, pontoon weight, and liquid pressure on the rims and bottom. It bends the ring with M1 = T × the share carried by bending. For two flooded compartments the missing buoyancy is spread into waves round the ring (m = 2…60), resisted by bending, torsion and the liquid; the hoop force P weakens this resistance.`,
+ buck:`Out of plane: Fcr = E·Ixe/(R·Rc²)·(m²−1)²/(m² + λ) + K·Rc²/(m²·R), lowest of m = 2…12, K = pontoon width × liquid density. In plane: Fcr = 3·E·Iy/(R·Rc²). Both assume the load keeps its direction or follows the ring, which gives the lowest classical values.`};
+function planSVG(n){
+ const c=110,ro=100,ri=86,seg=2*PI/n;let s=`<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Plan of pontoon with ${n} compartments, two punctured">`;
+ s+=`<circle cx="${c}" cy="${c}" r="${ro}" fill="var(--sf2)" stroke="var(--ink)" stroke-width="2"/><circle cx="${c}" cy="${c}" r="${ri}" fill="var(--sf)" stroke="var(--ink)" stroke-width="2"/>`;
+ const pt=(rr,t)=>[c+rr*Math.cos(t),c+rr*Math.sin(t)];
+ for(let i=0;i<2;i++){const t0=-PI/2+i*seg,t1=t0+seg,[a,b]=pt(ro,t0),[e,f]=pt(ro,t1),[g,h]=pt(ri,t1),[k,l]=pt(ri,t0);s+=`<path d="M${a},${b} A${ro},${ro} 0 0 1 ${e},${f} L${g},${h} A${ri},${ri} 0 0 0 ${k},${l} z" fill="var(--cl)" opacity=".8"/>`}
+ if(n<=180)for(let i=0;i<n;i++){const t=-PI/2+i*seg,[a,b]=pt(ri,t),[e,f]=pt(ro,t);s+=`<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="var(--ink)" stroke-width=".8"/>`}
+ s+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${n}</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="12" fill="var(--mut)">compartments</text></svg>`;return s;
+}
+/* ---------- 3-D arrangement of one compartment ---------- */
+const V3={yaw:-30,pitch:32,top:1};
+function iso3D(v,R,o={}){
+ const W=v.pw,H=v.H,dpo=v.dpo,hi=v.hir,ho=v.hor,r=R.r,n=v.n,phi=2*PI/n,ns=14,yaw=(o.yaw??V3.yaw)*PI/180,pit=(o.pitch??V3.pitch)*PI/180,showTop=o.top??V3.top;
+ const zb=x=>H*x/W,zt=x=>H+dpo+(hi-dpo)*x/W,rm=r-W/2;
+ const P=(x,z,t)=>{const rho=r-x,X=rho*Math.sin(t),Y=rho*Math.cos(t)-rm,x1=X*Math.cos(yaw)-Y*Math.sin(yaw),y1=X*Math.sin(yaw)+Y*Math.cos(yaw);return[x1,z*Math.cos(pit)+y1*Math.sin(pit),y1*Math.cos(pit)-z*Math.sin(pit)]};
+ const items=[],th=k=>-phi/2+phi*k/ns;
+ let LY=0;const face=(pts,fill,op,st,sw)=>items.push({t:"f",p:pts,fill,op,st:fill,sw:op>.5?.6:0,L:LY});
+ const line=(pts,c,w,da="")=>items.push({t:"l",p:pts,c,w,da,L:LY}),edge=(a,c=ink,w=1.3)=>{const q=[];for(let k=0;k<=ns;k++)q.push(P(a[0],a[1],th(k)));line(q,c,w)};
+ const strip=(a,b,fill,op,st,sw)=>{for(let k=0;k<ns;k++)face([P(a[0],a[1],th(k)),P(b[0],b[1],th(k)),P(b[0],b[1],th(k+1)),P(a[0],a[1],th(k+1))],fill,op,st,sw)};
+ const ink="var(--ink)",tl="var(--teal)",cl="var(--cl)",mu="var(--mut)";
+ const sec=[[0,0],[W,H],[W,H+hi],[0,H+dpo]],bh=t=>{face(sec.map(q=>P(q[0],q[1],t)),"var(--line)",.38);line([...sec,sec[0]].map(q=>P(q[0],q[1],t)),ink,1.4)},dep=t=>sec.reduce((a,q)=>a+P(q[0],q[1],t)[2],0),far=dep(phi/2)>dep(-phi/2)?phi/2:-phi/2;
+ LY=0;strip([W,H+(v.hdk||0)],[W+900,H+(v.hdk||0)],"var(--line)",.7);strip([0,0],[W,zb(W)],"var(--sf2)",1);strip([0,0],[0,ho],"var(--sf2)",1);edge([0,0]);edge([W,H]);edge([0,ho]);bh(far);
+ LY=2;strip([W,H],[W,H+hi],"var(--sf2)",.3);edge([W,H+hi]);if(showTop){strip([0,H+dpo],[W,zt(W)],"var(--sf2)",.22);edge([0,H+dpo],mu,1)}bh(-far);LY=1;
+ const np=(v.csn||0)+1,h=v.csh||65,tags=[];
+ const stf=(p0,p1,dn,tag)=>{const dx=p1[0]-p0[0],dz=p1[1]-p0[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz*dn,nz=ux*dn;
+  for(let i=1;i<np;i++){const f=i/np,a=[p0[0]+dx*f,p0[1]+dz*f],b=[a[0]+nx*h,a[1]+nz*h],c=[b[0]+ux*h,b[1]+uz*h];strip(a,b,tl,1);strip(b,c,tl,1);tags.push([tag+i,b,-phi/2])}};
+ if(v.csn>0){stf([0,0],[W,H],1,"B");stf([0,H+dpo],[W,H+hi],-1,"T")}
+ const nf=v.nfr||0;
+ for(let k=1;k<=nf;k++){const t=-phi/2+phi*k/(nf+1),bot=i=>[i*W/np,zb(i*W/np)],top=i=>[i*W/np,zt(i*W/np)],m=(a,b)=>line([P(a[0],a[1],t),P(b[0],b[1],t)],cl,3.2);
+  for(let i=0;i<np;i++){m(bot(i),bot(i+1));m(top(i),top(i+1))}for(let i=1;i<np;i++)m(bot(i),top(i));for(let i=0;i<np;i++)i<np/2?m(bot(i),top(i+1)):m(top(i),bot(i+1));
+  if(k===1)tags.push(["Radial frame",[W*.5,(zb(W*.5)+zt(W*.5))/2],t,1])}
+ // fit to view
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;items.forEach(it=>it.p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}));
+ const VW=1000,sc=Math.min((VW-120)/(x1-x0),440/(y1-y0)),VH=Math.round((y1-y0)*sc+90),S2=q=>[(60+(q[0]-x0)*sc).toFixed(1),(VH-45-(q[1]-y0)*sc).toFixed(1)];
+ items.forEach(it=>it.d=it.p.reduce((a,q)=>a+q[2],0)/it.p.length);items.sort((a,b)=>a.L-b.L||b.d-a.d);
+ let g=items.map(it=>it.t==="f"?`<polygon points="${it.p.map(q=>S2(q).join(",")).join(" ")}" fill="${it.fill}" fill-opacity="${it.op}" stroke="${it.st}" stroke-width="${it.sw}" stroke-linejoin="round"/>`:`<polyline points="${it.p.map(q=>S2(q).join(",")).join(" ")}" fill="none" stroke="${it.c}" stroke-width="${it.w}" stroke-linecap="round"/>`).join("");
+ const lab=(txt,q,c,b)=>{const [x,y]=S2(q);g+=`<text x="${x}" y="${y}" font-size="13" font-weight="${b?800:600}" fill="${c}" text-anchor="middle" paint-order="stroke" stroke="var(--sf)" stroke-width="4">${esc(txt)}</text>`};
+ tags.forEach(([t,q,a,fr])=>lab(t,P(q[0],q[1]+(fr?0:(t[0]==="T"?-60:90)),a),fr?cl:tl,1));
+ lab("Outer rim",P(0,ho+60,0),ink);lab("Inner rim",P(W,H+hi+60,0),ink);lab("Bottom plate",P(W*.45,zb(W*.45)-90,phi/4),mu);if(showTop)lab("Top plate (see-through)",P(W*.5,zt(W*.5)+80,phi/4),mu);
+ lab("Bulkhead",P(W*.35,(zb(W*.35)+zt(W*.35))/2,phi/2),ink);lab("Bulkhead",P(W*.35,(zb(W*.35)+zt(W*.35))/2,-phi/2),ink);lab("Deck",P(W+700,H+(v.hdk||0)+60,0),mu);
+ const ar=[P(W+250,H-250,0),P(W+1000,H-250,0)];g+=`<line x1="${S2(ar[0])[0]}" y1="${S2(ar[0])[1]}" x2="${S2(ar[1])[0]}" y2="${S2(ar[1])[1]}" stroke="${mu}" stroke-width="1.5" marker-end="url(#ar3)"/>`;lab("to roof centre",P(W+650,H-420,0),mu);
+ return `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="3-D view of one pontoon compartment with ring stiffeners and radial frames" style="width:100%;height:auto;display:block"><defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="${mu}"/></marker></defs>${g}</svg>`}
+/* schedule of ring stiffeners and radial frame members */
+function stfSched(v,R){
+ const np=(v.csn||0)+1,W=v.pw,H=v.H,yo=v.H+v.dpo,yi=v.H+v.hir,ang=angName(v.csa,v.csh),wm=v.st1w,rows=[];
+ for(const [tag,nm,p0,p1] of [["T","Top plate",[0,yo],[W,yi]],["B","Bottom plate",[0,0],[W,H]]])for(let i=1;i<np;i++){const f=i/np,x=p0[0]+(p1[0]-p0[0])*f,z=p0[1]+(p1[1]-p0[1])*f,Lr=2*PI*(R.r-x),Lc=Lr/v.n;rows.push([tag+i,nm,ang,x,z,(R.r-x),Lc,Lc/1000*wm,Lr/1000*wm])}
+ const n0=(x,d=0)=>fmt(x,d);
+ let h=v.csn>0?`<div class="scroll"><table><thead><tr><th>Tag</th><th>Plate</th><th>Angle</th><th>From outer rim (mm)</th><th>Height above bottom of outer rim (mm)</th><th>Ring radius (mm)</th><th>Length per compartment (mm)</th><th>Weight per compartment (kg)</th><th>Weight of full ring (kg)</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${esc(x[2])}</td>${[3,4,5,6].map(j=>`<td class="n">${n0(x[j])}</td>`).join("")}<td class="n">${n0(x[7],1)}</td><td class="n">${n0(x[8])}</td></tr>`).join("")}<tr><td colspan="7"><b>Total, ${rows.length} rings</b> (${fmt(wm,1)} kg/m)</td><td class="n"><b>${n0(rows.reduce((a,x)=>a+x[7],0),1)}</b></td><td class="n"><b>${n0(rows.reduce((a,x)=>a+x[8],0))}</b></td></tr></tbody></table></div><p class="note">Spacing along the plate: top ${n0(Math.hypot(W,yi-yo)/np)} mm, bottom ${n0(Math.hypot(W,H)/np)} mm. Stiffener legs point into the pontoon. Angle properties used: A ${fmt(v.csa,2)} cm², Ig ${fmt(v.csI,1)} cm⁴, CG ${fmt(v.csy,2)} cm from the plate.</p>`:`<p>No ring stiffeners entered.</p>`;
+ if(v.nfr>0){const bp=W/np,zb=x=>H*x/W,zt=x=>yo+(yi-yo)*x/W,len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),m=[];
+  const ch=len([0,0],[W,H]),ct=len([0,yo],[W,yi]);m.push(["Bottom chord",1,ch],["Top chord",1,ct]);
+  for(let i=1;i<np;i++)m.push([`Post at T${i} / B${i}`,1,zt(i*bp)-zb(i*bp)]);
+  for(let i=0;i<np;i++){const a=i<np/2?[i*bp,zb(i*bp)]:[i*bp,zt(i*bp)],b=i<np/2?[(i+1)*bp,zt((i+1)*bp)]:[(i+1)*bp,zb((i+1)*bp)];m.push([`Diagonal, bay ${i+1}`,1,len(a,b)])}
+  const tl=m.reduce((a,x)=>a+x[2],0);
+  h+=`<h3>Radial frame schedule</h3><div class="scroll"><table><thead><tr><th>Item</th><th>Angle</th><th>Area (cm²)</th><th>Least radius of gyration (cm)</th><th>Weight (kg/m)</th><th>Frames on roof</th><th>Weight per frame (kg)</th><th>Weight of all frames (kg)</th></tr></thead><tbody><tr><td><b>Radial frame</b>, ${v.nfr} per compartment</td><td>${esc(angName(v.fA))}</td><td class="n">${fmt(v.fA,2)}</td><td class="n">${fmt(v.frr,2)}</td><td class="n">${fmt(v.st2w,1)}</td><td class="n">${v.n*v.nfr}</td><td class="n">${n0(tl/1000*v.st2w,1)}</td><td class="n">${n0(tl/1000*v.st2w*v.n*v.nfr)}</td></tr></tbody></table></div><h3>Radial frame members, each frame</h3><div class="scroll"><table><thead><tr><th>Member</th><th>Angle</th><th>Length (mm)</th><th>Weight (kg)</th></tr></thead><tbody>${m.map(x=>`<tr><td>${x[0]}</td><td>${esc(angName(v.fA))}</td><td class="n">${n0(x[2])}</td><td class="n">${n0(x[2]/1000*v.st2w,1)}</td></tr>`).join("")}<tr><td colspan="2"><b>Total per frame</b> · ${v.nfr} per compartment, ${v.n*v.nfr} frames on the roof</td><td class="n"><b>${n0(tl)}</b></td><td class="n"><b>${n0(tl/1000*v.st2w,1)}</b></td></tr></tbody></table></div><p class="note">Lengths are centre-line lengths between plate lines; cut lengths are shorter by the plate and angle sizes. The chords are drawn on the plates, so they share the plate lines with the ring stiffeners. The Weight tab uses a simpler average-depth length, so its radial frame weight can differ slightly.</p>`}
+ return h}
+const arrNote=(v,R)=>`One compartment between two bulkheads, ${fmt(2*PI*R.r/1000/v.n,2)} m long at the outer rim, drawn to true scale. Teal angles: ring stiffeners ${angName(v.csa,v.csh)}${v.csn>0?`, T1${v.csn>1?"–T"+v.csn:""} under the top plate and B1${v.csn>1?"–B"+v.csn:""} on the bottom plate, running round the ring and continuous through the bulkheads`:" (none entered)"}. Red: radial frame${v.nfr===1?"":"s"}, ${v.nfr>0?`${v.nfr} per compartment, equally spaced between bulkheads, ${angName(v.fA)}, with chords on the top and bottom plates, a post at each stiffener line and a diagonal in each bay`:"none entered"}. Unsupported stiffener length ${fmt(2*PI*R.r/v.n/(v.nfr+1),0)} mm at the outer rim.`;
+function panel(id,R){
+ const v=S.v;
+ if(id==="overview"){const ch=checksList(R),bad=ch.filter(c=>cls(c[2])==="bad").length,warn=ch.filter(c=>cls(c[2])==="warn").length;
+  const wt=[["Pontoon width",v.pw,"mm"],["Outer rim height",v.hor,"mm"],["Inner rim height",v.hir,"mm"],["Bulkheads",v.n,"nos"],["Bottom slope height",v.H,"mm"],["Top plate rise",v.rise,"mm"],["Deck plate",v.tdu,"mm"],["Pontoon top / bottom plate",`${v.tpt} / ${v.tpb}`,"mm"],["Outer / inner rim plate",`${v.tor} / ${v.tir}`,"mm"],["Ring stiffeners, top / bottom",`${v.csn} / ${v.csn}`,"nos"],["Ring stiffener angle",angName(v.csa,v.csh),"mm"],["Radial frames per compartment",v.nfr,"nos"],["Radial frame angle",angName(v.fA),"mm"],["Bulkhead plate",v.tbh,"mm"],["Support legs, deck / pontoon",`${R.nDeckLegs} / ${R.nPontLegs}`,"nos"],["Leg pipe OD × wall",`${v.pOD} × ${v.pT}`,"mm"],["Pontoon weight",v.Wp,"kg"],["Deck weight",v.Wd,"kg"],...(isAuto()?[["Margin included in weights",v.wmar,"%"]]:[])];
+  return `<h3>Main sizes</h3>${isAuto()?`<p>Lightest of the arrangements tried that passes the checks. Seal, foam dam, ladder and drain weights are estimates: replace them with vendor figures.</p>`:""}<div class="scroll"><table><tbody>${wt.map(x=>`<tr><td>${x[0]}</td><td class="n">${typeof x[1]==="number"?fmt(x[1],0):x[1]}</td><td class="s">${x[2]}</td></tr>`).join("")}</tbody></table></div><h3>${bad?`${bad} check${bad>1?"s":""} not OK`:warn?"All checks pass, some marginal":"All checks pass"}</h3><p>${ch.length} checks run live from the inputs. ${!bad?"":isAuto()?"Red items need a change to a value set by you, or a different basis.":"Red items need a change; the input panel shows the recommended value with a button to apply it."}</p><div class="checks">${ch.map(c=>`<div class="chk"><div>${esc(c[0])}<small>${esc(c[1])}</small></div>${badge(c[2])}</div>`).join("")}</div>`}
+ if(id==="sizing"){
+  const card=(t,pr,mn,rc,st,u,k)=>`<div class="szc"><h4>${t}</h4><div class="v">${fmt(pr,0)} <small>${u} provided</small></div><p class="note">Min ${mn==null?"—":fmt(mn,0)} · recommended ${rc==null?"—":fmt(rc,0)}</p>${badge(st)} ${rc!=null&&rc!==pr?`<button type="button" data-use="${k}" data-val="${rc}">Use ${fmt(rc,0)}</button>`:""}</div>`;
+  const tb=R.tabV,mx=Math.max(...tb.map(x=>x.lo),v.zr*v.hor)*1.05;
+  return `<h3>Rim heights, pontoon width and bulkheads</h3><p>${R.isH?`Every rim size is the smallest that meets API 650 Annex H at SG ${fmt(R.mD,2)} (lower of product SG and 0.7): the roof floats at 2 × its dead weight plus seal friction with the level below the same submergence limits as the other cases (also in test water), and with the deck plus two adjacent compartments punctured (two-men load included) the level stays below ${Math.round(v.zr*100)}% of rim height.`:`Every rim size is the smallest that keeps the API 650 Annex C cases afloat at SG ${fmt(R.mD,2)} (lower of product SG and 0.7; primary drain inoperative: rain on the roof, and deck plus two adjacent compartments punctured), with product level kept below ${Math.round(v.zr*100)}% of rim height.`} The same cases are checked in test water against ${Math.round(R.zw*100)}%.</p>
+  <div class="sz">${card("Outer rim height",v.hor,R.oMin,R.oRec,R.oS,"mm","hor")}${card("Inner rim height",v.hir,R.iMin,R.iRec,R.iS,"mm","hir")}${card("Pontoon width",v.pw,R.pMin,R.pRec,R.pS,"mm","pw")}${card("No. of bulkheads",v.n,R.nMin,R.nRec,R.nS,"nos","n")}</div>
+  <h3>A · Outer rim: product level at outer rim</h3>${rowsT([...R.oL.map(x=>[x[0],"",x[1],"mm",1,`Above bottom of outer rim · limit ${Math.round(x[2]*100)}%`]),["Governing case","",R.oGr[0],"",0,"",1],["Governing level","",R.oG,"mm",1],["Minimum = level ÷ its limit","",R.oMin,"mm",1],["Recommended","",R.oRec,"mm",0,"Also check the rim seal maker's minimum"]])}
+  <h3>B · Inner rim: product level above bottom of inner rim</h3>${rowsT([...R.iL.map(x=>[x[0],"h",x[1],"mm",1,`Limit ${Math.round(x[2]*100)}%`]),["Governing case","",R.iGr[0],"",0,"",1],["Governing level","",R.iG,"mm",1],["Minimum","",R.iMin,"mm",1],["Recommended","",R.iRec,"mm",0]])}
+  <h3>C · Pontoon width</h3>${rowsT([["(1) Width for the punctured cases, level and tilted","",R.pW1==null?"none found":R.pW1,"mm",0,"With the present rim heights"],["(2) Width for ring buckling with FS","",R.pW2==null?"none found":R.pW2,"mm",0,"Every width is recalculated in full; weights are kept as entered"],["Minimum","",R.pMin==null?"none found":R.pMin,"mm",0],["Recommended","",R.pRec==null?"none found":R.pRec,"mm",0]])}
+  <h3>D · Number of bulkheads</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">${planSVG(v.n)}<div style="flex:1 1 280px">${rowsT([["(1) Minimum n from flotation checks","",R.nC==null?"none in table":R.nC,"",0,"First n where all checks pass"],["(2) Minimum n from max compartment length "+v.zamax+" m","",R.nA,"",0],["Maximum n from min compartment length "+v.zamin+" m","",R.nX,"",0],["Recommended","",R.nRec==null?"—":R.nRec,"",0,"Rounded to multiple of "+v.zmult],["Compartment length at outer / inner rim","",`${fmt(2*PI*R.r/1000/v.n,2)} / ${fmt(2*PI*R.a/1000/v.n,2)} m`,"",0,"",1],["Bulkhead plate weight (approx.)","",R.bhW,"kg",0]])}</div></div>
+  <p class="note">Bars: product level at the outer rim, punctured and tilted, for each even n around the provided and recommended numbers; the range is chosen automatically. The black mark is the ${Math.round(v.zr*100)}% limit; red bars fail any check (either rim, at design SG or test-water limits).</p>
+  <div class="bars">${tb.map(x=>`<div class="row${x.n===v.n?" cur":""}"><span>n ${x.n}</span><div class="tr"><div class="fl${x.all?"":" x"}" style="width:${Math.min(100,x.lo/mx*100)}%"></div><div class="lim" style="left:${v.zr*v.hor/mx*100}%"></div></div><span>${fmt(x.lo,0)} mm</span></div>`).join("")}</div>`}
+ if(id==="buoyancy")return `<h3>Submerged height of deck</h3><p>Three load cases, each for test water, stored product and the API 650 design SG. h is the product level above the underside of the deck; e is the deck height above the bottom of the inner rim.</p>${rowsT([["A² − B²","",R.A2B2,"m²",4],["π·A²/4","",R.pA2,"m²",3],["Rain water on roof  π·D²/4 · depth · density","Ww",R.Ww,"t",3]])}
+  <h3>A · Normal  h = (Wf − π(A²−B²)·(H/2+e)·m/4)/(π·A²·m/4)</h3>${rowsT([["Test water","h",R.hA1,"mm",3],["Stored product","h",R.hA2,"mm",3],[`Design SG ${fmt(R.mD,2)} (lower of product and 0.7)`,"h",R.hA3,"mm",3]])}
+  <h3>B · ${R.isH?"Water on deck":"Rain on roof"}, ${fmt(v.rain,0)} mm  h = (Wf + Ww − π(A²−B²)·(H/2+e)·m/4)/(π·A²·m/4)</h3>${rowsT([["Test water","h",R.hB1,"mm",3],["Stored product","h",R.hB2,"mm",3],[`Design SG ${fmt(R.mD,2)}, flat deck`,"h",R.hB3,"mm",3],[`Design SG ${fmt(R.mD,2)}, with deck sag (Stability tab)`,"h",R.hSag,"mm",3,"Sagged deck displaces extra liquid, so the roof rides higher"]])}
+  <h3>C · Deck + 2 compartments punctured  h = 4·W·n/[π(A²−B²)(n−2)·m] − H/2 − e</h3>${R.isH?`<p>W = Wf + two-men load (H.4.2.1.4) = ${fmt(R.Wpun,3)} t; in test water ${fmt(R.WpunT,3)} t.</p>`:""}${rowsT([["Test water","h",R.hC1,"mm",3],["Stored product","h",R.hC2,"mm",3],[`Design SG ${fmt(R.mD,2)}`,"h",R.hC3,"mm",3]])}${R.isH?`<h3>D · Annex H: 2 × dead weight + seal friction (H.4.2.1.2)  W = 2·Wf·(1 + f) = ${fmt(R.W2,3)} t</h3>${rowsT([["Test water","h",R.h2A1,"mm",3],["Stored product","h",R.h2A2,"mm",3],[`Design SG ${fmt(R.mD,2)}`,"h",R.h2A3,"mm",3],["Level at outer rim, from its bottom","",R.o2,"mm",1,"Must stay below outer rim height "+fmt(v.hor,0)],["Level at inner rim, from its bottom","",R.i2,"mm",1,"Must stay below inner rim height "+fmt(v.hir,0)],["Check","",R.c2W]])}`:""}`;
+ if(id==="stability")return `<h3>Deck sag and flotation, solved together</h3><p>${TXT.deck(R)}</p>${caseT(R,ROWS.deck(R))}`;
+ if(id==="stress")return `<h3>Deck stress and pull on the pontoon</h3>${caseT(R,ROWS.str(R))}<h3>Pontoon stress: compression, twist and flooded compartments</h3><p>${TXT.ring}</p>${caseT(R,ROWS.ring(R))}<h3>Pontoon ring buckling</h3><p>${TXT.buck} FS = ${fmt(R.FS,2)}, Rc = ${fmt(R.Rc,1)} cm.</p>${caseT(R,ROWS.buck(R))}<p>Governing: <b>${esc(R.gB.lb)}</b>, ${R.gB.gov.toLowerCase()} ${badge(R.cGov)}</p>`;
+ if(id==="section"){const X=R.gB;return `<h3>1 · Rc, radius at centre of gravity</h3>${rowsT([["Outer rim radius less section centroid","Rc",R.RcCalc,"mm",0],["Used","Rc",R.Rc*10,"mm",0,v.Rc>0?"Input":"Calculated"]])}
+  <h3>2 · Effective widths, ${esc(X.lb)}</h3><div class="scroll"><table><thead><tr><th>Part</th><th>Panels</th><th>b (cm)</th><th>t (cm)</th><th>b/t</th><th>be/t</th><th>Area (cm²)</th></tr></thead><tbody>${X.parts.map(x=>`<tr><td>${x.nm}</td>${[[x.np,0],[x.b,2],[x.t,2],[x.bt,1],[x.k,1],[x.A,2]].map(y=>`<td class="n">${fmt(y[0],y[1])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <h3>3 · Moment of inertia of that section</h3><div class="scroll"><table><thead><tr><th>Element</th><th>A (cm²)</th><th>x (cm)</th><th>y (cm)</th><th>A·d² (cm⁴)</th><th>Own Ix (cm⁴)</th></tr></thead><tbody>${X.sec.el.map(x=>`<tr><td>${x.nm}</td>${[[x.A,2],[x.x,1],[x.y,1],[x.Ad2,0],[x.Ig,0]].map(y=>`<td class="n">${fmt(y[0],y[1])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  ${rowsT([["Centroid above bottom of outer rim","ȳ",X.sec.yc,"cm",2],["Centroid from outer rim","x̄",X.sec.xc,"cm",2],["Ix","",X.sec.Ix,"cm⁴",0],["Iy","",X.sec.Iy,"cm⁴",0],["Ixy","",X.sec.Ixy,"cm⁴",0],["Ix − Ixy²/Iy","Ixe",X.sec.Ixe,"cm⁴",0],["Lowest Ixe of all cases","",R.IxCalc,"cm⁴",0],["Ix of full section, uncorroded","",R.gU.Ix,"cm⁴",0,"Upper limit"]])}
+  <h3>4 · Out-of-plane capacity by number of waves</h3><div class="bars">${X.modes.map(m=>`<div class="row${m[0]===X.mc?" cur":""}"><span>m ${m[0]}</span><div class="tr"><div class="fl" style="width:${m[1]/X.modes[X.modes.length-1][1]*100}%"></div></div><span>${fmt(m[1],0)}</span></div>`).join("")}</div>
+  <h3>5 · Detail dimensions</h3>${rowsT([["Pontoon depth = inner rim + rise","d",R.d1,"mm",0],["Max depth = outer rim − slope − projection","",R.d2,"mm",0],["Depth check","",R.cd],["Rise for flattest slope 1:"+v.slope,"",R.qrc,"mm",0],["Outer rim projection from geometry","",R.qpa,"mm",0],["Minimum projection  top plate + rim angle","",R.qpm,"mm",0],["Projection check","",R.cp],["Deck lap  max(5·t, 25)","",R.qlap,"mm",0,"API 650 lap-joint practice"],["Min bottom plate projection","",R.qlm,"mm",0],["Projection check","",R.cl]])}`}
+ if(id==="arr3d")return `<h3>3-D arrangement of one compartment</h3><p>${arrNote(v,R)}</p><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:6px 0 4px;font-size:14px"><label>Turn <input type="range" min="-85" max="85" value="${V3.yaw}" data-v3="yaw" aria-label="Turn view"></label><label>Tilt <input type="range" min="8" max="75" value="${V3.pitch}" data-v3="pitch" aria-label="Tilt view"></label><label><input type="checkbox" data-v3="top"${V3.top?" checked":""}> Show top plate</label></div><div id="v3">${iso3D(v,R)}</div><h3>Stiffener and radial frame schedule</h3><h3>Ring stiffeners</h3>${stfSched(v,R)}`;
+ if(id==="extra")return `<p>${EXTXT(v,R)}</p><div style="overflow-x:auto">${exT(R)}</div>`;
+ if(id==="local")return `<h3>Plates</h3><p>${LOCTXT(v)}</p>${locT(R,"plate")}<h3>Ring stiffeners</h3><p>${angName(v.csa,v.csh)}, ${v.csn} on the top plate and ${v.csn} on the bottom plate. Unsupported length ${fmt(R.loc.s/100,2)} m.</p>${locT(R,"stiff")}<h3>Radial frames</h3><p>${v.nfr} per compartment, ${angName(v.fA)}, with top and bottom chords, a post at each ring stiffener line and a diagonal in each bay.</p>${locT(R,"frame")}`;
+ if(id==="tilting")return `<h3>Single deck and two adjacent compartments punctured</h3><p>The liquid surface is a plane, z = ho + k·ρ·cos θ. ho and k come from exact force and moment balance over the intact part of the ring. φ = 2π/n = ${fmt(R.t1.phi,5)} rad.</p><div class="scroll"><table><thead><tr><th>Case</th><th>SG</th><th>Average immersion ho (mm)</th><th>Extra at outer rim (mm)</th><th>Outer rim level / limit (mm)</th><th>Inner rim level / limit (mm)</th><th>Result</th></tr></thead><tbody>${R.tSG.map(x=>`<tr><td>${x.lb}</td><td class="n">${fmt(x.m,3)}</td><td class="n">${fmt(x.t.ho,1)}</td><td class="n">${fmt(x.t.dO,1)}</td><td class="n">${fmt(x.o,1)} / ${fmt(x.lo,1)}</td><td class="n">${fmt(x.i,1)} / ${fmt(x.li,1)}</td><td>${badge(x.ok)}</td></tr>`).join("")}</tbody></table></div><p class="note">Levels are above the bottom of each rim. Free board at design SG: ${fmt(R.fb,0)} mm. Limits are ${fmt(v.zr,2)} × rim height, and ${fmt(R.zw,2)} × for the water test (Step 4).</p>`;
+ if(id==="supports")return `<h3>Support rings</h3><p>Edit the support radii and number of legs; ring boundaries are midway between adjacent support rings; each ring's area is split into deck and pontoon at the inner rim. ${R.isH?`Annex H (H.4.2.2.2): dead load + the greater of the uniform live load ${fmt(v.lf1,2)} kPa, the pressure ${fmt(v.pfe,2)} kPa and the two-men point load ${fmt(v.lf2,1)} kN (${fmt(R.P2,0)} kg) on one leg, plus ${fmt(v.psi,2)} × the smaller of live load and pressure.`:`Annex C: dead load + live load ${fmt(v.live,1)} kg/m².`} Deck ${fmt(R.Td,1)} kg/m², pontoon ${fmt(R.Tp,1)} kg/m² with uniform live load.</p>
+  <div class="scroll"><table id="ringT"><thead><tr><th>#</th><th>Radius (mm)</th><th>Legs</th><th>Type</th><th>Ring (m)</th><th>Deck m²</th><th>Pontoon m²</th><th>Dead / leg (kg)</th><th>Live / leg (kg)</th><th>Load / leg (kg)</th><th></th></tr></thead><tbody>${S.rings.map((g,i)=>{const c=R.rings.find(x=>x.R===+g[0]&&x.N===+g[1]);return `<tr><td>${i+1}</td><td><input type="number" step="any" data-ring="${i}" data-c="0" value="${g[0]??""}" aria-label="Radius of support ring ${i+1}"></td><td><input type="number" step="1" data-ring="${i}" data-c="1" value="${g[1]??""}" aria-label="Legs in ring ${i+1}"></td><td>${c?c.type:""}</td><td class="n">${c?fmt(c.ri,3)+"–"+fmt(c.ro,3):""}</td><td class="n">${c?fmt(c.da,1):""}</td><td class="n">${c?fmt(c.pa,1):""}</td><td class="n">${c?fmt(c.dead,1):""}</td><td class="n">${c?fmt(c.live,1)+(R.isH?" ("+c.liveT+")":""):""}</td><td class="n">${c?fmt(c.load,1):""}</td><td><button type="button" data-delr="${i}" aria-label="Remove ring ${i+1}">Remove</button></td></tr>`}).join("")}</tbody></table></div>
+  <p><button type="button" id="addRing">Add ring</button> <button type="button" class="pri" id="sugRing">Suggest layout</button> <span class="note">${R.nDeckLegs} deck legs, ${R.nPontLegs} pontoon legs. Suggest layout puts one ring at the pontoon mid-width (legs at the bulkheads), spaces deck rings evenly at ≤ ${fmt(v.lsMax||5,1)} m, then adds legs until spacing ≤ ${fmt(v.lsMax||5,1)} m, area ≤ ${fmt(v.laMax||30,0)} m² per leg and every leg passes IS 800. It replaces the table; you can edit it afterwards.</span></p>${(()=>{const sp=R.rings.map(g=>({R:g.R,N:g.N,c:2*PI*g.R/1000/g.N,ar:(g.da+g.pa)/g.N}));return `<div class="scroll"><table><thead><tr><th>Ring (mm)</th><th>Spacing round ring (m)</th><th>Area per leg (m²)</th><th>Rule check</th></tr></thead><tbody>${sp.map(x=>`<tr><td>${fmt(x.R,0)}</td><td class="n">${fmt(x.c,2)}</td><td class="n">${fmt(x.ar,1)}</td><td>${badge(x.c<=(v.lsMax||5)+1e-9&&x.ar<=(v.laMax||30)+1e-9?"OK":"NOT OK - exceeds rule")}</td></tr>`).join("")}</tbody></table></div>`})()}
+  <h3>Leg check (IS 800:2007, Section 11, working stress): axial (11.3.1), and axial + bending from eccentric load (11.5.2)</h3><p class="note">I = A·r² = ${fmt(R.Ip,2)} cm⁴, Z = I/(OD/2) = ${fmt(R.Zp,2)} cm³, E = ${fmt(R.Ek,0)} kg/cm².</p><div class="scroll"><table><thead><tr><th>Item</th><th>Deck</th><th>Pontoon</th><th>Unit</th></tr></thead><tbody>${[["Leg length L",R.lgD.L,R.lgP.L,"mm",0],["Effective length k·L",R.lgD.Le,R.lgP.Le,"mm",0],["Le/r",R.lgD.lr,R.lgP.lr,"",1],["Limit on Le/r",v.slm,v.slm,"",0],["Max load on a leg",R.lgD.ml,R.lgP.ml,"kg",1],["Induced stress",R.lgD.ic,R.lgP.ic,"kg/cm²",2],["fcc = π²E/(Le/r)²",R.lgD.fcc,R.lgP.fcc,"MPa",2],["Non-dimensional slenderness λ = √(fy/fcc)",R.lgD.lb,R.lgP.lb,"",3],["fcd (7.1.2.1, α = "+fmt(v.lga??0.34,2)+", γm0 = "+fmt(v.gm0??1.1,2)+")",R.lgD.fcd,R.lgP.fcd,"MPa",2],["fac = 0.6·fcd (11.3.1)",R.lgD.sac,R.lgP.sac,"MPa",2],["Allowable fac",R.lgD.al,R.lgP.al,"kg/cm²",1],["Eccentricity e",R.ec,R.ec,"cm",2],["Bending stress fbc = P·e/Z",R.lgD.fb,R.lgP.fb,"kg/cm²",2],["Allowable bending "+fmt(v.fbf??0.66,2)+"·fy (11.4.1)",R.sbcA,R.sbcA,"kg/cm²",1],["K = 1 + (λ − 0.2)·n ≤ 1 + 0.8·n",R.lgD.Kz,R.lgP.Kz,"",3],["fc/fac + fbc/fabc",R.lgD.i1,R.lgP.i1,"",3],["fc/fac + K·Cm·fbc/fabc, Cm = 0.9",R.lgD.i2,R.lgP.i2,"",3],["fc/0.6fy + fbc/fabc",R.lgD.i3,R.lgP.i3,"",3],["Governing (11.5.2)",R.lgD.ir,R.lgP.ir,"",3]].map(x=>`<tr><td>${x[0]}</td><td class="n">${fmt(x[1],x[4])}</td><td class="n">${fmt(x[2],x[4])}</td><td class="s">${x[3]}</td></tr>`).join("")}<tr><td>Check</td><td class="n">${badge(R.lgD.ok)}</td><td class="n">${badge(R.lgP.ok)}</td><td></td></tr></tbody></table></div>`;
+ if(id==="weight"){const mx=Math.max(...R.W.map(x=>x[1]),...R.WD.map(x=>x[1]));const br=a=>`<div class="bars">${a.map(x=>`<div class="row" style="grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px"><span>${esc(x[0])}</span><div class="tr"><div class="fl" style="width:${x[1]/mx*100}%"></div></div><span>${fmt(x[1],0)} kg</span></div>`).join("")}</div>`;
+  const ex=a=>a.length?br(a):"";return `<h3>Pontoon ${fmt(R.wPt,0)} kg calculated · adopted ${fmt(v.Wp,0)} kg · ${esc(R.cWP)}</h3>${br(R.W)}${ex(R.WX)}${v.liveA>0?`<p class="note">Plus ${fmt(v.liveA,0)} kg allowance for 2 persons.</p>`:""}<h3>Deck ${fmt(R.wDt,0)} kg calculated · adopted ${fmt(v.Wd,0)} kg · ${esc(R.cWD)}</h3>${br(R.WD)}${ex(R.WDX)}${v.liveA>0?`<p class="note">Plus ${fmt(v.liveA,0)} kg allowance for 2 persons.</p>`:""}<p class="note">Structural steel from the geometry, with ${((v.ovl-1)*100).toFixed(1)}% plate overlap; seal, foam dam, pads, drain, ladder and appurtenances as entered in Step 5b. Stiffener angles are taken as continuous circumferential rings.</p>`}
+ if(id==="report")return `<h3>Design calculation report</h3><p>Every section shows the formula, the values substituted into it and the result, followed by the checks. Fill in the header, then use <b>Print / Save PDF</b> (includes the cross-section sketch) or <b>Download Word</b>.</p><div class="infoF">${INFO.map(([k,l])=>`<div><label for="inf-${k}">${l}</label><input id="inf-${k}" data-info="${k}" value="${esc((S.info||{})[k]||"")}"${k==="date"?` placeholder="${stamp()}"`:""}></div>`).join("")}</div><p><button type="button" class="pri" id="repPrint">Print / Save PDF</button> <button type="button" id="repWord">Download Word</button></p><div id="repPrev">${reportHTML(R)}</div>`;
+ return "";
+}
+
+/* design assumptions listed in the report, read from the values actually used */
+function assumeHTML(R,v){
+ const au=isAuto(),ext=!R.isH,Dm=v.D/1000,lk=k=>au&&[].concat(k).some(x=>x in S.lock),src=k=>k==null?"Method":k==="calc"?"Calculated":!au?"Entered":lk(k)?"Set by designer":"Assumed";
+ const pc=x=>fmt(x*100,0)+"%",eq=(k,x)=>lk(k)||!au?"":x;
+ const tb=(t,rows)=>`<h3>${t}</h3><table><thead><tr><th style="width:30%">Item</th><th style="width:20%">Value used</th><th style="width:15%">Source</th><th>Basis / action</th></tr></thead><tbody>${rows.filter(Boolean).map(([n,x,k,b])=>`<tr><td>${esc(n)}</td><td><b>${esc(x)}</b></td><td${lk(k)?' class="rbad"':""}>${src(k)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table>`;
+ const mt=v.fall/v.conv;
+ let s=`<h2>1A. Design assumptions</h2><p class="note">${au?"The designer entered only the roof type, tank diameter, product specific gravity, water depth on the deck and corrosion allowance. The values below were assumed by the software unless marked “Set by designer”. They must be confirmed against the project specification before the design is approved.":"The values below were entered in Check my sizes, or left at the software's starting values. They must be confirmed against the project specification before the design is approved."}</p>`;
+ s+=tb("1A.1 Material and joints",[
+  ["Yield stress, pontoon plates and stiffeners",`${fmt(v.fyr,0)} MPa`,"fyr","Mild steel plate and angles, taken as IS 2062 E250 or equal. Confirm the grade."],
+  ["Yield stress, leg pipe / pin",`${fmt(v.fy,0)} / ${fmt(v.pinFy,0)} MPa`,["fy","pinFy"],"Confirm against the pipe and pin material."],
+  ["Allowable tensile stress, deck plate",`${fmt(v.fall,0)} kg/cm² (${fmt(mt,0)} MPa)`,"fall","Before joint efficiency."],
+  ["Joint efficiency, deck lap welds",fmt(v.je,2),"je",`Allowable deck stress = ${fmt(v.fall,0)} × ${fmt(v.je,2)} = ${fmt(R.sall,0)} kg/cm². Confirm against the deck weld detail.`],
+  ["Young's modulus / Poisson's ratio",`${fmt(v.E,0)} kg/cm² / ${fmt(v.nu,2)}`,["E","nu"],"Carbon steel at ambient temperature."],
+  ["Steel density / plate overlap factor",`${fmt(v.rho_s,0)} kg/m³ / ${fmt(v.ovl,3)}`,["rho_s","ovl"],"Overlap factor covers lap joints in deck and pontoon plates."]]);
+ s+=tb("1A.2 Safety factors and allowable stresses",[
+  ["Safety factor on ring buckling",fmt(v.bfs,2),"bfs","Applied to the critical load of the pontoon ring."],
+  ["Pontoon compression + bending, water case",`${fmt(v.pcs,2)} × yield`,"pcs","Total of ring compression, twist and bending."],
+  ["Pontoon compression + bending, punctured case",`${fmt(v.pcp,2)} × yield`,"pcp","No increase taken for the accidental case unless entered."],
+  ["Bending of plates and stiffeners",`${fmt(v.fpb,2)} × yield`,"fpb","Bending combined with ring compression is limited to 0.90 × yield."],
+  ["Bending of legs / shear in pin",`${fmt(v.fbf,2)} / ${fmt(v.pinF,2)} × yield`,["fbf","pinF"],"Working stress method."],
+  ["Leg effective length factor / slenderness limit",`${fmt(v.kf,2)} / ${fmt(v.slm,0)}`,["kf","slm"],"Legs to IS 800:2007, Section 11 (working stress); k from Table 11, slenderness limit from Table 3."],
+  ["Load eccentricity on legs",`${fmt(v.pecc,0)} mm`,"pecc","Used for bending in the legs."]]);
+ s+=tb("1A.3 Flotation limits",[
+  ["Design specific gravity",fmt(R.mD,3),"m_api",`Lower of product ${fmt(v.m_prod,3)} and ${fmt(v.m_api,2)}.`],
+  ["Water-test specific gravity",fmt(v.m_test,2),"m_test","Fresh water."],
+  ["Submergence limit in service",`${pc(v.zr)} of rim height`,"zr","Both rims: normal, water on deck and punctured cases."],
+  ["Submergence limit in water test",`${pc(R.zw)} of rim height`,"zrw",R.zw===0.65?"A cautious limit taken by the software. If the project specification allows more, the rims may be lower.":"Confirm against the project specification."],
+  ["Rain level for rim heights",+v.sagL?"With deck sag":"Flat deck","sagL",+v.sagL?"Uses the lower level found with the deck sagged.":"Conservative: deck sag would lower the level."],
+  ["Water on deck",`${fmt(v.rain,0)} mm over the full tank area`,"rho_w",`Density ${fmt(v.rho_w,2)} t/m³. Drain is taken as not working. Uneven water is checked separately.`],
+  ["Punctured condition","Deck + 2 adjacent compartments",null,"The two compartments and the deck are flooded together, with no water on the deck."],
+  R.isH&&["Seal friction",pc(v.fric)+" of 2 × dead weight","fric","For the 2 × dead weight flotation case."],
+  R.isH&&["Live load / pressure / two-men load",`${fmt(v.lf1,2)} kPa / ${fmt(v.pfe,2)} kPa / ${fmt(v.lf2,1)} kN`,["lf1","pfe","lf2"],"Loads on an internal roof."],
+  ext&&["Live load with roof landed",`${fmt(v.live,0)} kg/m²`,"live","1.2 kPa on deck and pontoon."]]);
+ s+=tb("1A.3a Uneven rain and landed roof",[
+  v.rain>0&&["Uneven rain",`${fmt(v.uf*100,0)}% of the water, on one side`,"uf","The full depth stays on this share of the deck. The rest is dry."],
+  v.ladW>0&&["Ladder position",`${fmt(v.lade,1)} m from centre`,"lade","The whole ladder load is taken at this point."],
+  ["Water held on landed deck",`${fmt(v.rland,0)} mm`,"rland",v.rland>0?"Same as the design rain unless entered. Deck, deck legs and pin are designed for it.":"Live load only."],
+  ["Two-men load",`${fmt(v.lf2,1)} kN on 0.1 m²`,"lf2","Applied to deck and pontoon top plate."],
+  ["Minimum thickness",`${fmt(v.tmin,1)} mm + corrosion allowance`,"tmin",R.isH?"Deck and pontoon plates that touch the liquid.":"Deck plate."]]);
+ s+=tb("1A.4 Dimensions and clearances",[
+  ["Rim gap, shell to outer rim",`${fmt(v.gap,0)} mm`,"gap","Confirm with the seal supplier and tank tolerances."],
+  ["Leg clearance below roof",`${fmt(v.clear,0)} mm`,"clear","Height of the landed roof. Confirm for shell nozzles, mixers and maintenance access."],
+  ["Leg sleeve height above deck / pontoon",`${fmt(v.slD,0)} / ${fmt(v.slP,0)} mm`,["slD","slP"],"Included in the leg length."],
+  ["Compartment length at outer rim",`${fmt(v.zamin,1)} to ${fmt(v.zamax,1)} m`,["zamin","zamax"],"Fabrication and inspection rule, not a code value."],
+  ["Flattest top plate slope",`1 : ${fmt(v.slope,0)}`,"slope","For drainage."],
+  ["Bottom slope height",`${fmt(v.H,0)} mm`,"H",eq("H","About one tenth of pontoon width, from 150 to 450 mm.")],
+  ["Bottom plate projection under deck",`${fmt(v.lip,0)} mm`,"lip","For the deck lap weld."],
+  ["Leg spacing / roof area per leg",`${fmt(v.lsMax,1)} m / ${fmt(v.laMax,0)} m²`,["lsMax","laMax"],"Largest values used to lay out the legs."],
+  ["Corrosion allowance: rims",`${fmt(v.rcaR>0?v.rcaR:v.rca,1)} mm`,"rcaR","Same as the pontoon plates unless entered."],
+  ["Corrosion allowance: leg pipe / pin",`${fmt(v.pCA,1)} / ${fmt(v.pinCA,1)} mm`,["pCA","pinCA"],`Pipe: outside surface${+v.pAuto?`, with ${fmt(v.pMT,1)}% mill tolerance`:""}. Pin: on diameter.`]]);
+ s+=tb("1A.5 Estimated weights (replace with vendor figures)",[
+  ["Rim seal and accessories",`${fmt(v.sealw,1)} kg/m`,"sealw",`Total ${fmt(2*PI*R.r/1000*v.sealw,0)} kg.`],
+  ["Foam dam",v.foamH>0&&v.foamT>0?`${fmt(v.foamH,0)} × ${fmt(v.foamT,0)} mm plate`:"None included",["foamH","foamT","foamO"],v.foamH>0&&v.foamT>0?`${fmt(v.foamO,0)} mm inside the outer rim, total ${fmt(2*PI*Math.max(0,R.r-v.foamO)/1000*v.foamH/1000*v.foamT/1000*v.rho_s,0)} kg.`:"Add if a foam dam is needed."],
+  ["Rolling ladder",v.ladW>0?`${fmt(v.ladW,0)} kg`:"None included","ladW",ext?eq("ladW",`About 70 kg per metre of tank diameter: half the ladder and the full track.`):"Not normally fitted to an internal roof."],
+  ["Roof drain",v.drainW>0?`${fmt(v.drainW,0)} kg`:"None included","drainW",ext?eq("drainW","About 35 kg per metre of tank diameter: part carried by the roof."):"Add if a drain is fitted."],
+  ["Pontoon fittings (manholes, vents)",`${fmt(v.pmisc,0)} kg`,"pmisc",eq("pmisc","35 kg per compartment.")],
+  ["Deck fittings",`${fmt(v.dmisc,0)} kg`,"dmisc",eq("dmisc","500 kg plus 8 kg per metre of tank diameter.")],
+  ["Pad plates, pontoon / deck",`${fmt(v.padP,0)} / ${fmt(v.padD,0)} kg`,["padP","padD"],eq(["padP","padD"],"25 kg per compartment; 10 kg per deck leg.")],
+  v.liveA>0&&["Allowance for 2 persons",`${fmt(v.liveA,0)} kg each on pontoon and deck`,"liveA","Added to the dead weight."],
+  au&&["Margin added to calculated weight",`${fmt(v.wmar,1)}%`,"wmar",lk(["Wp","Wd"])?"Applied to pontoon and deck, then rounded up. Not applied to a weight entered by the designer.":"Applied to pontoon and deck, then rounded up. Used for flotation, stress and support legs."],
+  ["Adopted weight, pontoon / deck",`${fmt(v.Wp,0)} / ${fmt(v.Wd,0)} kg`,lk(["Wp","Wd"])||!au?["Wp","Wd"]:"calc",`${fmt((v.Wp/R.wPt-1)*100,1)}% / ${fmt((v.Wd/R.wDt-1)*100,1)}% above the calculated weights ${fmt(R.wPt,0)} / ${fmt(R.wDt,0)} kg. Recheck when the final weights are known.`]]);
+ s+=tb("1A.6 Calculation method",[
+  ["Deck","Large-deflection membrane",null,+v.edge===1?"Bending stiffness of the plate is ignored. The edge is held rigid.":"Bending stiffness of the plate is ignored. The edge is held by the elastic pontoon and the plate can wrinkle."+(+v.edge===2?" Deck stress is the larger of this and the rigid-edge result.":"")],
+  ["Pontoon","Uniform closed ring",null,"Bulkheads and frames keep the section in shape. Welds are taken to develop the full plate."],
+  ["Pontoon section","Effective width",null,"Buckled parts of wide plates are left out. AISI S100-16 Appendix 1, 1.1(a), with the plate stress taken at yield."],
+  ["Radial frames",`${fmt(v.nfr,0)} per compartment, ${angName(v.fA)}`,au?null:["nfr","fA"],"Braced trusses with a post at each ring stiffener and a diagonal in each bay. The drawings must show the same arrangement."],
+  ["Weight distribution","Even over deck and pontoon",null,"Off-centre ladder weight is included in the tilt. Off-centre drain or other items are not."],
+  au&&["Choice of sizes","Lightest of the arrangements tried",null,"From set plate thicknesses, angles and pipe sizes. A different layout may suit fabrication better."]]);
+ return s}
+/* ---------- formal calculation report (formula · substitution · result) ---------- */
+const REPCSS=`.rep{font:10.5pt/1.4 "Libre Franklin",Arial,sans-serif;color:#111;background:#fff;max-width:1000px}
+.rep h1{font-size:17pt;margin:0 0 2px;color:#0d7680}.rep .sub0{margin:0 0 10px;color:#444}
+.rep h2{font-size:13pt;margin:18px 0 6px;padding:4px 8px;background:#0d7680;color:#fff;break-after:avoid;page-break-after:avoid}
+.rep h3{font-size:11pt;margin:12px 0 4px;color:#0d7680;break-after:avoid;page-break-after:avoid}
+.rep table{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:9.5pt}
+.rep th,.rep td{border:1px solid #9bb;padding:3px 6px;vertical-align:top;text-align:left}
+.rep th{background:#e6f2f3;font-weight:700}
+.rep tr{break-inside:avoid;page-break-inside:avoid}
+.rep td.sy{white-space:nowrap;font-style:italic;width:56px}
+.rep td.fm{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:10pt}
+.rep td.fm .s{display:block;color:#333}
+.rep td.rs{white-space:nowrap;text-align:right;font-weight:700;width:130px}
+.rep td.rok{color:#0d7680;font-weight:700;white-space:nowrap}.rep td.rbad{color:#990f3d;font-weight:700;white-space:nowrap}
+.rep .hdr td{border:1px solid #0d7680}.rep .hdr td.k{background:#e6f2f3;font-weight:700;width:16%}
+.rep .note{font-size:9pt;color:#444;margin:2px 0 8px}
+.rep .rsk svg{width:100%;height:auto}
+.rep .sig td{height:34px}`;
+function reportHTML(R,opt={}){
+ const v=R.v||S.v,I=S.info||{},q=(x,d=3)=>fmt(x,d),m3=x=>fmt(x,3),c=x=>`<td class="${cls(x)==="bad"?"rbad":"rok"}">${esc(x)}</td>`;
+ const row=(d,sy,f,sub,val,u,dp=2)=>`<tr><td>${d}</td><td class="sy">${sy||""}</td><td class="fm">${f}${sub?`<span class="s">= ${sub}</span>`:""}</td><td class="rs">${typeof val==="number"?q(val,dp):esc(val??"")} ${u||""}</td></tr>`;
+ const T=(rows,h=["Description","Symbol","Formula / substitution","Result"])=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+ const chkT=rows=>`<table><thead><tr><th>Check</th><th>Requirement / values</th><th>Result</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>${c(r[2])}</tr>`).join("")}</tbody></table>`;
+ const He=v.H/1000,e=(v.hdk||0)/1000,basis=R.isH?"API 650 Annex H (internal floating roof)":"API 650 Annex C (external floating roof)";
+ const hEq=(W,m,lab,extra="")=>row(lab,"h","h = [W"+extra+" − π(A²−B²)/4·(H/2+e)·m] / (π·A²/4·m)",`[${q(W)}${extra?" + "+q(R.Ww):""} − π×${q(R.A2B2,4)}/4×(${m3(He/2)}+${m3(e)})×${q(m,3)}] / (π×${q(R.A,3)}²/4×${q(m,3)}) × 1000`+(hW_(W+(extra?R.Ww:0),m)<0?" (negative: level is below the deck, vapour space under the deck)":""),hW_(W+(extra?R.Ww:0),m),"mm");
+ const hW_=(W,m)=>(W-PI*R.A2B2*(He/2+e)*m/4)/(R.pA2*m)*1000;
+ const hC_=(W,m)=>(4*W*v.n/(PI*R.A2B2*(v.n-2)*m)-He/2-e)*1000;
+ const sgs=[["test water",v.m_test],["stored product",v.m_prod],["design SG",R.mD]];
+ let s=`<div class="rep">`;
+ // header
+ s+=`<table class="hdr"><tbody>
+ <tr><td class="k">Project</td><td colspan="3">${esc(I.proj||"")}</td><td class="k">Client</td><td>${esc(I.client||"")}</td></tr>
+ <tr><td class="k">Tank / item</td><td colspan="3">${esc(I.tag||"")}</td><td class="k">Document no.</td><td>${esc(I.docno||"")}</td></tr>
+ <tr><td class="k">Prepared</td><td>${esc(I.by||"")}</td><td class="k">Checked</td><td>${esc(I.chk||"")}</td><td class="k">Rev. / date</td><td>${esc(I.rev||"")} / ${esc(I.date||stamp())}</td></tr></tbody></table>
+ <h1>Design calculation · single-deck pontoon floating roof</h1><p class="sub0">Basis: ${basis}. Tank ID ${fmt(v.D,0)} mm. Units: mm, t, kg, cm as noted.</p><p class="sub0"><b>Developed by: AY</b></p>`;
+ if(opt.sketch){const sk=document.getElementById("sketch");if(sk)s+=`<div class="rsk">${sk.outerHTML}</div><p class="note">${esc(document.getElementById("skNote").textContent)}</p><div class="rsk" style="break-inside:avoid">${iso3D(v,R)}</div><p class="note">${esc(arrNote(v,R))}</p><h3>Stiffener and radial frame schedule</h3><h3>Ring stiffeners</h3>${stfSched(v,R)}`}
+ // 1 design data
+ s+=`<h2>1. Design data</h2>`+T([
+  row("Design basis","",basis,"","","",0),
+  row("Tank inside diameter","D","","",v.D,"mm",0),
+  row("Specific gravity: stored product / test water","ρp, ρw","","",`${q(v.m_prod,3)} / ${q(v.m_test,3)}`,""),
+  row("Design specific gravity",R.isH?"H.4.2.1.1":"C.3.4.1","m = min(ρp, 0.7)",`min(${q(v.m_prod,3)}, ${q(v.m_api,3)})`,R.mD,"",3),
+  row(R.isH?"Water on deck (fire water)":"Rain on roof, primary drain inoperative","hr","","",v.rain,"mm",0),
+  row("Rim space, shell to outer rim","g","","",v.gap,"mm",0),row("Pontoon width","w","","",v.pw,"mm",0),
+  row("Outer rim height / inner rim height","Hor, Hir","","",`${fmt(v.hor,0)} / ${fmt(v.hir,0)}`,"mm"),
+  row("Bottom slope height","H","","",v.H,"mm",0),row("Deck height above bottom of inner rim","e","","",v.hdk||0,"mm",0),
+  row("Number of bulkheads (compartments)","n","","",v.n,"",0),
+  row("Plate thickness: outer rim / inner rim / bottom / top / bulkhead","","","",`${v.tor} / ${v.tir} / ${v.tpb} / ${v.tpt} / ${v.tbh}`,"mm"),
+  row("Deck thickness, uncorroded / corroded","td","","",`${v.tdu} / ${v.tdc}`,"mm"),
+  row("Young's modulus","E","","",v.E,"kg/cm²",0),row("Allowable deck stress","σall","σall = fallow × η",`${fmt(v.fall,0)} × ${q(v.je,2)}`,R.sall,"kg/cm²",1),
+  row("Allowable submergence (project rule)","k","","",v.zr,"× rim height",2),row("Allowable submergence, water-test cases","kw","","",R.zw,"× rim height",2)]);
+ s+=assumeHTML(R,v);
+ // 2 geometry & weights
+ s+=`<h2>2. Geometry and weights</h2>`+T([
+  row("Outer rim radius","r","r = D/2 − g",`${fmt(v.D,0)}/2 − ${fmt(v.gap,0)}`,R.r,"mm",0),
+  row("Inner rim (deck) radius","a","a = r − w",`${fmt(R.r,0)} − ${fmt(v.pw,0)}`,R.a,"mm",0),
+  row("Pontoon OD / ID","A, B","A = 2r, B = 2a","",`${q(R.A,3)} / ${q(R.B,3)}`,"m"),
+  row("","","A² − B²",`${q(R.A,3)}² − ${q(R.B,3)}²`,R.A2B2,"m²",4),
+  row("Plan area of roof","","π·A²/4",`π × ${q(R.A,3)}²/4`,R.pA2,"m²",3),
+  row("Pontoon weight / deck weight","Wp, Wd","","",`${fmt(v.Wp,0)} / ${fmt(v.Wd,0)}`,"kg"),
+  row("Total roof weight","Wf","Wf = Wp + Wd",`${fmt(v.Wp,0)} + ${fmt(v.Wd,0)}`,R.Wf,"t",3),
+  row(R.isH?"Water on deck":"Rain water on roof","Ww","Ww = π·D²/4 · hr · ρw",`π × ${q(v.D/1000,3)}²/4 × ${q(v.rain/1000,3)} × ${q(v.rho_w,2)}`,R.Ww,"t",3)]);
+ s+=`<h3>2.1 Weight build-up (for comparison with the weights used)</h3><p class="note">Structural steel is calculated from the dimensions; the other items are as entered. The adopted weights Wp and Wd must not be less than the calculated totals.</p>`+T([
+  ...R.W.map(x=>row("Pontoon: "+x[0],"","","",x[1],"kg",0)),row("Total pontoon steel","","","",R.wP,"kg",0),
+  ...R.WX.map(x=>row("Pontoon: "+x[0],"",x[0]==="Rim seal and accessories"?"2π·r × w":x[0]==="Foam dam"?"2π·(r − offset) × Hf × tf × ρ":"",x[0]==="Rim seal and accessories"?`2π × ${q(R.r/1000,3)} × ${q(v.sealw,1)}`:x[0]==="Foam dam"?`2π × ${q(R.r/1000-(v.foamO||0)/1000,3)} × ${q(v.foamH/1000,3)} × ${q(v.foamT/1000,4)} × ${fmt(v.rho_s,0)}`:"",x[1],"kg",0)),
+  ...(v.liveA>0?[row("Pontoon: allowance for 2 persons","","","",v.liveA,"kg",0)]:[]),
+  row("Calculated pontoon weight","","","",R.wPt,"kg",0),row("Adopted pontoon weight","Wp","","",v.Wp,"kg",0),
+  ...R.WD.map(x=>row("Deck: "+x[0],"","","",x[1],"kg",0)),row("Total deck steel","","","",R.wD,"kg",0),
+  ...R.WDX.map(x=>row("Deck: "+x[0],"","","",x[1],"kg",0)),
+  ...(v.liveA>0?[row("Deck: allowance for 2 persons","","","",v.liveA,"kg",0)]:[]),
+  row("Calculated deck weight","","","",R.wDt,"kg",0),row("Adopted deck weight","Wd","","",v.Wd,"kg",0)])
+  +chkT([["Adopted pontoon weight",`Wp ${fmt(v.Wp,0)} ≥ calculated ${fmt(R.wPt,0)} kg`,R.cWP],["Adopted deck weight",`Wd ${fmt(v.Wd,0)} ≥ calculated ${fmt(R.wDt,0)} kg`,R.cWD]]);
+ // 3 buoyancy
+ s+=`<h2>3. Buoyancy (product level h above the deck underside)</h2><p class="note">Displaced volume = π·A²/4·h (whole roof above deck) + π(A²−B²)/4·(H/2+e) (pontoon below deck). Level at the rims, from their bottoms: outer = H + e + h, inner = e + h.</p>`;
+ s+=`<h3>3.1 Normal flotation</h3>`+T(sgs.map(([l,m])=>hEq(l==="test water"?R.Wtest:R.Wf,m,`Normal, ${l} (m = ${q(m,3)})`)));
+ if(v.rain>0)s+=`<h3>3.2 ${R.isH?"Water on deck":"Rain on roof"}, ${fmt(v.rain,0)} mm, flat deck</h3>`+T([...sgs.map(([l,m])=>hEq(l==="test water"?R.Wtest:R.Wf,m,`${l[0].toUpperCase()+l.slice(1)} (m = ${q(m,3)})`," + Ww")),row("With deck sag, design SG","h","see 4.1","",R.hSag,"mm",1)]);
+ s+=`<h3>3.3 Deck and two adjacent compartments punctured</h3>`+T([
+  ...(R.isH?[row("Weight incl. two-men load (H.4.2.1.4)","W","W = Wf + 2.2 kN/g",`${q(R.Wf)} + ${q(v.lf2,1)}/9.807`,R.Wpun,"t",3)]:[]),
+  ...sgs.map(([l,m])=>row(`Punctured, ${l} (m = ${q(m,3)})`,"h","h = 4·W·n / [π(A²−B²)(n−2)·m] − H/2 − e",`4×${q(l==="test water"?R.WpunT:R.Wpun)}×${v.n} / [π×${q(R.A2B2,4)}×${v.n-2}×${q(m,3)}] × 1000 − ${fmt(v.H/2,1)} − ${fmt(v.hdk||0,0)}`,hC_(l==="test water"?R.WpunT:R.Wpun,m),"mm"))]);
+ if(R.isH)s+=`<h3>3.4 Twice the dead weight plus seal friction (H.4.2.1.2)</h3>`+T([row("Buoyancy load","W2","W2 = 2·Wf·(1 + f)",`2 × ${q(R.Wf)} × (1 + ${q(v.fric,3)})`,R.W2,"t",3),...sgs.map(([l,m])=>hEq(R.W2,m,`${l[0].toUpperCase()+l.slice(1)} (m = ${q(m,3)})`))])+`<table><thead><tr><th>SG</th><th>Level at outer rim H + e + h (mm)</th><th>Outer rim</th><th>Level at inner rim e + h (mm)</th><th>Inner rim</th><th>Result</th></tr></thead><tbody>${sgs.map(([l,m])=>{const h_=hW_(R.W2,m),o=v.H+(v.hdk||0)+h_,i_=(v.hdk||0)+h_,ok=o<=v.hor&&i_<=v.hir?"OK":"NOT OK - sinks over rim";return`<tr><td>${l} (${q(m,3)})</td><td class="rs">${q(o,1)}</td><td class="rs">${fmt(v.hor,0)}</td><td class="rs">${q(i_,1)}</td><td class="rs">${fmt(v.hir,0)}</td>${c(ok)}</tr>`}).join("")}</tbody></table>`;
+ s+=`<h2>4. Deck sag and stress</h2><p class="note">${TXT.deck(R)} Units: kg, cm.</p>`+T([
+  row("Equations","","1/r·d/dr(r·N·dw/dr) = −p(r);  r²·N″ + 3r·N′ = −(E·t/2)·(dw/dr)²","","",""),
+  row("Net pressure, water case","p(r)","p = Wd/(π·a²) + ρw·(hw + w) − m·(h + w)","","",""),
+  row("Net pressure, deck punctured","p","p = Wd/(π·a²) − m·t","","",""),
+  row("Water volume","","∫(hw + w) dA = Ww/ρw",`${q(R.Ww/v.rho_w,2)} m³`,"",""),
+  row("Vertical balance","","m·[π(r²−a²)(h + H/2 + e) + ∫(h + w) dA] = Wf + Ww",`${q(R.Wf+R.Ww,2)} t`,"",""),
+  row("Edge condition","",+v.edge===1?"u(a) = 0":"u(a) = −N·a·Rc/(E·A)",+v.edge===1?"":`A = ${R.cases.map(c=>q(c.Ag,1)).filter((x,i,z)=>z.indexOf(x)===i).join(" / ")} cm², Rc = ${q(R.Rc,1)} cm`,"","")])
+  +`<h3>4.1 Results</h3>`+caseT(R,ROWS.deck(R))+`<h3>4.2 Stress</h3>`+caseT(R,ROWS.str(R))+chkT([["Deck stress",`max σ ${q(R.gD.sig,1)} ≤ σall ${q(R.sall,1)} kg/cm² (${R.gD.lb})`,R.cDeck],...(R.gRn?[["Water held on deck",`edge depth ${q(R.hwS,0)} ≤ ${fmt(v.hir-v.hdk,0)} mm`,R.cPond]]:[])]);
+ s+=`<h2>5. Pontoon ring</h2><h3>5.1 Stress</h3><p class="note">${TXT.ring}</p>`+caseT(R,ROWS.ring(R))+chkT([["Pontoon stress",`f ${q(R.gS.f,0)} ≤ ${q(R.gS.al,0)} kg/cm² (${R.gS.lb})`,R.cRC]]);
+ s+=`<h3>5.2 Buckling</h3><p class="note">${TXT.buck} Rc = ${q(R.Rc,1)} cm (${v.Rc>0?"input":"calculated"}), R = a = ${q(R.sa,1)} cm, G = ${fmt(R.Gm,0)} kg/cm², FS = ${q(R.FS,2)}, J = 4·Aenc²/∮ds/t with Aenc = ${fmt(R.Aenc,0)} cm².</p>`+caseT(R,ROWS.buck(R))+chkT([["Ring buckling",`FS·q/Fcr = ${q(R.gB.ut*100,0)}% (${R.gB.lb})`,R.cGov]]);
+ {const X=R.gB;s+=`<h3>5.3 Effective section for the governing buckling case (${esc(X.lb)})</h3><table><thead><tr><th>Part</th><th>Panels</th><th>b (cm)</th><th>t (cm)</th><th>b/t</th><th>be/t</th><th>Area (cm²)</th></tr></thead><tbody>${X.parts.map(x=>`<tr><td>${x.nm}</td>${[[x.np,0],[x.b,2],[x.t,2],[x.bt,1],[x.k,1],[x.A,2]].map(y=>`<td class="rs">${fmt(y[0],y[1])}</td>`).join("")}</tr>`).join("")}</tbody></table><table><thead><tr><th style="width:32%">Element</th><th>A (cm²)</th><th>x (cm)</th><th>y (cm)</th><th>d = y − ȳ (cm)</th><th>A·d² (cm⁴)</th><th>Own Ix (cm⁴)</th></tr></thead><tbody>${X.sec.el.map(x=>`<tr><td>${x.nm}</td>${[[x.A,2],[x.x,1],[x.y,1],[x.d,1],[x.Ad2,0],[x.Ig,0]].map(y=>`<td class="rs">${fmt(y[0],y[1])}</td>`).join("")}</tr>`).join("")}</tbody></table>`+T([row("Centroid","x̄, ȳ","ΣA·x/ΣA, ΣA·y/ΣA","",`${q(X.sec.xc,1)} / ${q(X.sec.yc,1)}`,"cm"),row("Moments of inertia","Ix, Iy, Ixy","Σ(I + A·d²)","",`${fmt(X.sec.Ix,0)} / ${fmt(X.sec.Iy,0)} / ${fmt(X.sec.Ixy,0)}`,"cm⁴"),row("Out-of-plane value","Ixe","Ix − Ixy²/Iy","",X.sec.Ixe,"cm⁴",0),...(v.Ixx>0?[row("Entered value used for buckling","Ix","","",v.Ixx,"cm⁴",0)]:[])])}
+ s+=`<h3>5.4 Plates, stiffeners and radial frames</h3><p class="note">${LOCTXT(v)} Fb = ${fmt(R.loc.Fb,0)} kg/cm². Ring stiffeners ${angName(v.csa,v.csh)}; radial frames ${angName(v.fA)}, ${v.nfr} per compartment, unsupported stiffener length ${fmt(R.loc.s/100,2)} m.</p>`+locT(R,"plate")+locT(R,"stiff")+locT(R,"frame");
+ s+=`<h2>6. Tilt with the deck and two adjacent compartments punctured</h2><p class="note">Liquid surface z = ho + k·ρ·cos θ above the mean pontoon bottom, intact sector φ ≤ θ ≤ 2π − φ. Force: a0·ho + a1·k = W/m. Moment: a1·ho + a2·k = 0.</p>`+T([
+  row("Flooded half-angle","φ","φ = 2π/n",`2π/${v.n}`,R.t1.phi,"rad",5),row("Area integral","a0","(Ro² − Ri²)·(π − φ)",`(${q(R.Ro,3)}² − ${q(R.Ri,3)}²) × ${q(PI-R.t1.phi,5)}`,R.t1.a0,"m²",3),
+  row("First moment","a1","−⅔(Ro³ − Ri³)·sin φ","",R.t1.a1,"m³",3),row("Second moment","a2","¼(Ro⁴ − Ri⁴)·[(π − φ) − ½·sin 2φ]","",R.t1.a2,"m⁴",2),
+  row("Average immersion, design SG","ho","W/m · a2/(a0·a2 − a1²)",`${q(R.Wpun)}/${q(R.mD,3)} × ${q(R.t1.a2,2)}/${q(R.t1.det,1)}`,R.t1.ho,"mm",1),row("Slope of surface","k","−W/m · a1/(a0·a2 − a1²)","",R.t1.k*1000,"mm/m",3)])
+  +`<p class="note">Outer rim level = ho + k·Ro + H/2, inner rim level = ho + k·Ri − H/2, each from the bottom of the rim.</p><table><thead><tr><th>Case</th><th>m</th><th>ho (mm)</th><th>k·Ro (mm)</th><th>Outer rim level (mm)</th><th>Limit</th><th>Inner rim level (mm)</th><th>Limit</th><th>Result</th></tr></thead><tbody>${R.tSG.map(x=>`<tr><td>${x.lb}</td><td class="rs">${q(x.m,3)}</td><td class="rs">${q(x.t.ho,1)}</td><td class="rs">${q(x.t.dO,1)}</td><td class="rs">${q(x.o,1)}</td><td class="rs">${q(x.lo,1)}</td><td class="rs">${q(x.i,1)}</td><td class="rs">${q(x.li,1)}</td>${c(x.ok)}</tr>`).join("")}</tbody></table>`+chkT([["Free board",`${q(R.fb,0)} mm > 0`,R.cfb],["Tilt at all specific gravities",`levels within ${q(v.zr,2)} × rim height (water test ${q(R.zw,2)})`,R.cTSG]]);
+ // 7 sizing
+ const lvT=(L,gr,mn,rc,pr)=>`<table><thead><tr><th>Case</th><th>Product level (mm)</th><th>Limit</th><th>Rim height needed = level ÷ limit (mm)</th></tr></thead><tbody>${L.map(x=>`<tr${x===gr?' style="font-weight:700"':""}><td>${esc(x[0])}</td><td class="rs">${q(x[1],1)}</td><td>${Math.round(x[2]*100)}%</td><td class="rs">${fmt(x[1]/x[2],0)}</td></tr>`).join("")}<tr><td colspan="3"><b>Minimum</b> (governed by ${esc(gr[0])}) · recommended (rounded up to ${fmt(v.zinc,0)}) · provided</td><td class="rs">${fmt(mn,0)} · ${fmt(rc,0)} · ${fmt(pr,0)}</td></tr></tbody></table>`;
+ s+=`<h2>7. Rim heights, pontoon width and bulkheads</h2><h3>7.1 Outer rim: product level from bottom of outer rim</h3>`+lvT(R.oL,R.oGr,R.oMin,R.oRec,v.hor)
+  +`<h3>7.2 Inner rim: product level from bottom of inner rim</h3>`+lvT(R.iL,R.iGr,R.iMin,R.iRec,v.hir)
+  +`<h3>7.3 Pontoon width</h3>`+T([row("Width for the punctured cases, level and tilted","w1","smallest width that keeps every punctured level within k × rim height","",R.pW1??"none found","mm",0),row("Width for ring buckling","w2","smallest width with FS·q/Fcr ≤ 1, section and deck recalculated at each width","",R.pW2??"none found","mm",0),row("Minimum / recommended / provided","","max(w1, w2)","",`${R.pMin==null?"none":fmt(R.pMin,0)} / ${R.pRec==null?"none":fmt(R.pRec,0)} / ${fmt(v.pw,0)}`,"mm")])
+  +`<h3>7.4 Number of bulkheads</h3>`+T([row("Minimum n from flotation checks","","first n passing all checks","",R.nC==null?"none":R.nC,"",0),row("Minimum n from max compartment length "+v.zamax+" m","","2π·r/Lmax, even","",R.nA,"",0),row("Maximum n from min compartment length "+v.zamin+" m","","2π·r/Lmin, even","",R.nX,"",0),row("Recommended / provided","","","",`${R.nRec??"—"} / ${v.n}`,"")]);
+ // 8 supports
+ s+=`<h2>8. Support legs</h2><p class="note">${R.isH?`Annex H (H.4.2.2.2): dead load + the greater of the uniform live load ${q(v.lf1,2)} kPa, the external pressure ${q(v.pfe,2)} kPa and the two-men point load ${q(v.lf2,1)} kN on one leg, plus ${q(v.psi,2)} × the smaller of live load and pressure.`:`Annex C: dead load + live load ${q(v.live,1)} kg/m².`} Ring boundaries are midway between adjacent support rings.</p>`+T([
+  row("Dead load on deck","qd","qd = Wd/(π·a²)",`${fmt(v.Wd,0)} / (π × ${q(R.a/1000,3)}²)`,R.qdl,"kg/m²",2),
+  row("Dead load on pontoon","qp","qp = Wp/[π(r² − a²)]",`${fmt(v.Wp,0)} / [π(${q(R.r/1000,3)}² − ${q(R.a/1000,3)}²)]`,R.qpl,"kg/m²",2),
+  row("Live load on pontoon","ql","","",R.Lu,"kg/m²",2),row("Load on landed deck, greater of live load and held water","","",`max(${q(R.Lu,1)}, ${fmt(v.rland,0)} mm water)`,R.LuD,"kg/m²",2)])
+  +`<table><thead><tr><th>Ring radius (mm)</th><th>Legs</th><th>Type</th><th>Area from–to (m)</th><th>Deck area (m²)</th><th>Pontoon area (m²)</th><th>Load per leg = (Ad·qd + Ap·qp)/N + live (kg)</th></tr></thead><tbody>${R.rings.map(g=>`<tr><td>${fmt(g.R,0)}</td><td>${g.N}</td><td>${g.type}</td><td>${q(g.ri,3)} – ${q(g.ro,3)}</td><td>${q(g.da,2)}</td><td>${q(g.pa,2)}</td><td>${q(g.dead,1)} + ${q(g.live,1)} = <b>${q(g.load,1)}</b></td></tr>`).join("")}</tbody></table>`;
+ const lg=(L_,lab)=>[row(`${lab}: leg length`,"L","","",L_.L,"mm",0),row(`${lab}: slenderness`,"λ","λ = k·L/rg",`${q(v.kf,2)} × ${fmt(L_.L,0)} / ${q(v.prg,2)}`,L_.lr,"",1),
+  row(`${lab}: Euler stress`,"fcc","fcc = π²·E/λ²",`π² × ${fmt(v.Es,0)} / ${q(L_.lr,1)}²`,L_.fcc,"MPa",2),
+  row(`${lab}: non-dimensional slenderness`,"λ̄","λ̄ = √(fy/fcc)",`√(${fmt(v.fy,0)} / ${q(L_.fcc,2)})`,L_.lb,"",3),row(`${lab}: design compressive stress (IS 800:2007, 7.1.2.1)`,"fcd","fcd = (fy/γm0) / [φ + √(φ² − λ̄²)], φ = 0.5·[1 + α·(λ̄ − 0.2) + λ̄²]",`α = ${q(v.lga??0.34,2)}, γm0 = ${q(v.gm0??1.1,2)}`,L_.fcd,"MPa",2),row(`${lab}: permissible stress (11.3.1)`,"fac","fac = 0.60·fcd",`0.60 × ${q(L_.fcd,2)} = ${q(L_.sac,2)} MPa`,L_.al,"kg/cm²",1),
+  row(`${lab}: induced stress`,"fc","fc = Pmax/A",`${q(L_.ml,1)} / ${q(v.pA,3)}`,L_.ic,"kg/cm²",2),
+  row(`${lab}: bending stress from eccentric load`,"fbc","fbc = P·e / Z",`${q(L_.ml,1)} × ${q(R.ec,2)} / ${q(R.Zp,2)}`,L_.fb,"kg/cm²",2),
+  row(`${lab}: moment factor`,"K","K = 1 + (λ̄ − 0.2)·n ≤ 1 + 0.8·n, n = fc/fac",`n = ${q(L_.nK,3)}`,L_.Kz,"",3),
+  row(`${lab}: combined (11.5.2)`,"","max[fc/fac + fbc/fabc, fc/fac + K·Cm·fbc/fabc (Cm = 0.9, sway, Table 18), fc/0.6fy + fbc/fabc] ≤ 1",`${q(L_.i1,3)}, ${q(L_.i2,3)}, ${q(L_.i3,3)}`,L_.ir,"",3)];
+ if(+v.pAuto)s+=`<h3>8.1 Leg pipe section</h3>`+T([row("Outside diameter, nominal / corroded","Do, Doc","Doc = Do − 2·CA",`${q(v.pOD,1)} − 2 × ${q(v.pCA,2)}`,v.pODc,"mm",2),
+  row("Wall thickness less mill tolerance","tm","tm = t·(1 − mt)",`${q(v.pT,2)} × (1 − ${q(v.pMT/100,3)})`,v.pTm,"mm",4),row("Inside diameter","Di","Di = Do − 2·tm",`${q(v.pOD,1)} − 2 × ${q(v.pTm,4)}`,v.pID,"mm",3),
+  row("Cross-section area","A","A = π/4·(Doc² − Di²)",`π/4 × (${q(v.pODc,2)}² − ${q(v.pID,3)}²) / 100`,v.pA,"cm²",3),row("Radius of gyration","r","r = √(Doc² + Di²)/4",`√(${q(v.pODc,2)}² + ${q(v.pID,3)}²) / 4`,v.prg,"mm",3)]);
+ s+=`<p class="note">Bending from an eccentric load: I = A·r² = ${q(R.Ip,2)} cm⁴, Z = I/(OD/2) = ${q(R.Zp,2)} cm³ (OD ${q(v.pODc||v.pOD||88.9,1)} mm), e = ${q(R.ec,2)} cm, E = ${fmt(R.Ek,0)} kg/cm², allowable bending σbc = ${q(v.fbf??0.66,2)}·fy = ${q(R.sbcA,1)} kg/cm².</p>`+T([...lg(R.lgD,"Deck legs"),...lg(R.lgP,"Pontoon legs")])+chkT([["Deck support legs, slenderness",`k·L/r ${q(R.lgD.lr,1)} ≤ ${fmt(v.slm,0)}`,R.lgD.okL],["Pontoon support legs, slenderness",`k·L/r ${q(R.lgP.lr,1)} ≤ ${fmt(v.slm,0)}`,R.lgP.okL],["Deck support legs, axial",`fc ${q(R.lgD.ic,1)} < fac ${q(R.lgD.al,1)} kg/cm²`,R.lgD.okA],["Deck support legs, axial + bending",`${q(R.lgD.ir,3)} ≤ 1`,R.lgD.okB],["Pontoon support legs, axial",`fc ${q(R.lgP.ic,1)} < fac ${q(R.lgP.al,1)} kg/cm²`,R.lgP.okA],["Pontoon support legs, axial + bending",`${q(R.lgP.ir,3)} ≤ 1`,R.lgP.okB]]);
+ if(v.pinD>0)s+=`<h3>8.2 Pin</h3>`+T([row("Maximum leg load","W","","",R.pinW,"kg",1),row("Pin diameter, corroded","dc","dc = d − CA",`${q(v.pinD,1)} − ${q(v.pinCA,1)}`,R.pinDc,"mm",1),
+  row("Shear area","As","As = n·π/4·dc²",`${v.pinN||2} × π/4 × ${q(R.pinDc/10,2)}²`,R.pinA,"cm²",3),row("Shear stress","τ","τ = W/As",`${q(R.pinW,1)} / ${q(R.pinA,3)}`,R.pinT,"kg/cm²",2),
+  row("Allowable shear stress","τa",`τa = ${q(v.pinF??0.4,2)}·fy`,`${q(v.pinF??0.4,2)} × ${fmt(v.pinFy||250,0)} × ${q(v.conv,1)}`,R.pinAl,"kg/cm²",1)])+chkT([["Pin shear",`τ ${q(R.pinT,1)} ≤ τa ${q(R.pinAl,1)} kg/cm²`,R.cPin]]);
+ // 9 other load cases
+ {const t=R.tl,W=R.ld,g=(d,s,f,sub,val,u,dp)=>row(d,s,f,sub,val,u,dp);
+ s+=`<h2>9. Landed roof, two men and uneven rain</h2><h3>9.1 Roof standing on its legs</h3><p class="note">Deck strip between legs, held at both ends, with stretching of the plate included. The two-way support of the plate is ignored, so the stress is on the high side.</p>`+T([
+  g("Load on landed deck","q","q = qd + max(live, landed water)",`${q(R.qdl,1)} + ${q(R.LuD,1)}`,R.qdl+R.LuD,"kg/m²",1),g("Largest span between legs","L","","",W.L/100,"m",2),g("Pull in strip","T","T = E·t/(1 − ν²) · average of ½(dy/dx)²","solved by iteration",W.T,"kg/cm",1),
+  g("Membrane stress","σm","T/t",`${q(W.T,1)} / ${q(W.t,2)}`,W.sm,"kg/cm²",0),g("Bending stress at legs","σb","6M/t², M = q/k²·(u·coth u − 1), k = √(T/D), u = kL/2","",W.sb,"kg/cm²",0),g("Deflection at mid span","δ","","",W.d*10,"mm",0),
+  g("Pontoon between legs: line load / span","w, s","M = w·s²/10",`${q(R.lp.w,1)} × ${q(R.lp.s,0)}² / 10`,`${q(R.lp.w,1)} kg/cm / ${q(R.lp.s/100,2)} m`,""),g("Pontoon stress: deck pull + bending","","T·a/Aeff + M·c/Ix","",`${q(R.lp.fa,0)} + ${q(R.lp.fb,0)}`,"kg/cm²")])
+ +`<h3>9.2 Two men on 0.1 m²</h3>`+T([g("Load","P","","",R.men.P,"kg",0),g("Floating deck, plate on liquid","σ1","3P(1+ν)/(2πt²)·[ln(2ℓ/ro) + ½ − γ], ℓ = (D/ρ)^¼",`ℓ = ${q(R.men.l1,1)} cm`,R.men.s1,"kg/cm²",0),g("Landed deck, stretched plate","σ2","clamped plate between legs, bending and stretching solved together","radius L/2 and 0.71·L, the higher result; stretching part at centre "+q(R.men.T,0)+" kg/cm²",R.men.s2,"kg/cm²",0),g("Pontoon top plate, clamped panel","σ3","Roark, load at the centre","",R.men.s3,"kg/cm²",0)]);
+ if(v.rain>0)s+=`<h3>9.3 Uneven rain and ladder</h3>`+T([g("Water on one side","Wu","share × full rain",`${q(v.uf,2)} × ${q(R.Ww,2)}`,t.Wu,"t",2),g("Distance of its centre from roof centre","x","2·sin³α·a/[3(α − sin α·cos α)]",`α = ${q(t.sg.al,3)} rad`,t.sg.x*R.a/1000,"m",2),g("Moment of ladder","Mo","",`${q((v.ladW||0)/1000,2)} t × ${q(v.lade,1)} m`,t.Mo,"t·m",1),
+  g("Righting stiffness, dry deck","K0","π·m·r⁴/4","",t.K0,"t·m/rad",0),g("Righting stiffness, free water on deck","Kd","π/4·(m·r⁴ − ρw·a⁴)","",t.Kd,"t·m/rad",0),g("Tilt, uneven rain","θ","(Wu·x + Mo)/K0","",t.u1.th*1000,"mm/m",2),g("Levels at low side: outer / inner rim","","mean level + θ·r, θ·a","",`${q(t.u1.o,0)} / ${q(t.u1.i,0)}`,"mm")])
+  +(R.unG?`<p class="note">Pontoon stress adds bending of the ring, up and down and sideways, from deck pull and deck reaction on the loaded side only: ${q(R.unG.un.fv,0)} + ${q(R.unG.un.fh,0)} kg/cm² (${esc(R.unG.lb)}).</p>`:"");
+ s+=`<h3>9.${3+(v.rain>0?1:0)} Results</h3>`+exT(R,"h4")}
+ // 10 summary
+ const ch=checksList(R),bad=ch.filter(x=>cls(x[2])==="bad").length;
+ s+=`<h2>10. Summary of checks</h2><p class="note">${bad?`${bad} check${bad>1?"s":""} not OK.`:"All checks pass."}</p>`+chkT(ch);
+ s+=`<p class="note">Not covered by this calculation: wind loads on the roof (uplift, tilt, and stress and fatigue of the deck welds), earthquake sloshing, local stress in plates at leg sleeves and openings, rims as girders between bulkheads, rim angle and foam dam, bending of the deck plate at the rim, welds, seal, ladder, anti-rotation device, earthing, clearance at the top of the tank, sleeves, vents, and drain capacity. The buoyancy of the sloping bottom uses the mean depth H/2. Clause references are to be checked against the edition of API 650 in the contract.</p>`;
+ s+=`<table class="sig"><thead><tr><th>Prepared by</th><th>Checked by</th><th>Approved by</th></tr></thead><tbody><tr><td>${esc(I.by||"")}</td><td>${esc(I.chk||"")}</td><td>${esc(I.app||"")}</td></tr></tbody></table><p class="note"><b>Developed by: AY</b></p></div>`;
+ return s;
+}
+const INFO=[["proj","Project"],["client","Client"],["tag","Tank / item"],["docno","Document no."],["rev","Revision"],["date","Date"],["by","Prepared by"],["chk","Checked by"],["app","Approved by"]];
+function wordDoc(R){return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Floating roof design calculation</title><style>@page{size:A4;margin:15mm}${REPCSS.replace(".rep{","body{").replace(/\.rep /g,"")}</style></head><body>${reportHTML(R).replace(/<table( class="[^"]*")?>/g,(m,c)=>`<table${c||""} border="1" cellspacing="0" cellpadding="4" width="100%" style="border-collapse:collapse;border:1px solid #9bb">`).replace(/<span class="s">/g,"<br><span class=\"s\">")}</body></html>`}
+
+document.head.insertAdjacentHTML("beforeend",`<style>${REPCSS}
+#repPrev{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;overflow-x:auto}
+.infoF{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 14px;margin:8px 0 12px}.infoF label{font-size:13px;color:var(--mut);display:block}.infoF input{width:100%;font:15px "Libre Franklin",sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink)}</style>`);
+/* ---------- render ---------- */
+let R0=null;
+function cur(){const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:"overview"}
+const ringEdit=()=>`<div class="scroll"><table id="ringT"><thead><tr><th>#</th><th>Radius (mm)</th><th>Legs</th><th></th></tr></thead><tbody>${S.rings.map((g,i)=>`<tr><td>${i+1}</td><td><input type="number" step="any" data-ring="${i}" data-c="0" value="${g[0]??""}" aria-label="Radius of support ring ${i+1}"></td><td><input type="number" step="1" data-ring="${i}" data-c="1" value="${g[1]??""}" aria-label="Legs in ring ${i+1}"></td><td><button type="button" data-delr="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div><p><button type="button" id="addRing">Add ring</button></p>`;
+const refocus=f=>{if(f){const e=document.querySelector(`[data-ring="${f[0]}"][data-c="${f[1]}"]`);if(e)e.focus()}};
+function showErrors(er){
+ const a=document.activeElement,f=a&&a.dataset&&a.dataset.ring!=null?[a.dataset.ring,a.dataset.c]:null,ringE=er.some(x=>x.startsWith("Support ring"));
+ R0=null;$("kpis").innerHTML=`<div class="kpi"><b style="color:var(--cl)">Check inputs</b><span>${er.length} to correct</span></div>`;$("sketch").innerHTML="";$("skNote").textContent="No results are shown until the inputs are corrected.";
+ $("panel").innerHTML=`<h3>Correct these inputs first</h3><ul>${er.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${ringE?`<h3>Support rings</h3>${ringEdit()}`:""}`;
+ Object.keys(HINT).forEach(k=>{const e=$("h-"+k);if(e)e.innerHTML=""});refocus(f);save()}
+function render(pre){
+ const er=Array.isArray(pre)&&pre.length?pre:validate(S.v,S.rings);document.querySelectorAll("#inputs input").forEach(e=>{const k=e.id.slice(3),x=k in S.lock&&isAuto()?S.lock[k]:S.v[k];e.setAttribute("aria-invalid",String(!(typeof x==="number"&&isFinite(x))))});
+ ["bTxt","bPrint"].forEach(i=>$(i).disabled=er.length>0);if(er.length)return showErrors(er);
+ R0=calc(S.v,S.rings);
+ hints(R0);sketch(R0);
+ const ch=checksList(R0),bad=ch.filter(c=>cls(c[2])==="bad").length;
+ $("kpis").innerHTML=[[`${fmt(R0.hA3,0)} mm`,"Deck submergence, normal"],[`${fmt(R0.hSag,0)} mm`,R0.isH?"Submergence, water on deck (with deck sag)":"Submergence, rain on roof (with deck sag)"],[`${fmt(R0.fb,0)} mm`,"Free board, punctured + tilt"],[`${fmt(R0.bsag,1)} cm`,R0.isH?"Deck sag under water":"Deck sag under rain"],[`${bad?bad+" not OK":"All OK"}`,`${ch.length} design checks`]].map((k,i)=>`<div class="kpi"><b${i===4&&bad?' style="color:var(--cl)"':i===4?' style="color:var(--teal)"':""}>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+ const c=cur();$("tabs").innerHTML=TABS.map(t=>`<a href="#${t[0]}"${t[0]===c?' aria-current="page"':""}>${t[1]}${t[0]==="overview"&&bad?` <span class="bad" style="margin-left:6px">${bad}</span>`:""}</a>`).join("");
+ const focusId=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.ring!=null?[document.activeElement.dataset.ring,document.activeElement.dataset.c]:null;
+ $("panel").innerHTML=panel(c,R0);
+ if(focusId){const e=document.querySelector(`[data-ring="${focusId[0]}"][data-c="${focusId[1]}"]`);if(e){e.focus();const l=e.value.length;try{e.setSelectionRange(l,l)}catch(x){}}}
+ document.querySelectorAll("[data-lv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lv===S.lv));
+ document.querySelector("[data-lv=hB3]").textContent=R0.isH?"Water on deck":"Rain on roof";
+ save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){openDlg("Copy this text","Your browser blocked the clipboard. Select all and copy.",txt,true)}}
+function openDlg(t,p,txt,ro){$("dlgT").textContent=t;$("dlgP").textContent=p;$("dlgX").value=txt||"";$("dlgX").readOnly=!!ro;$("dlgF").style.display=ro?"none":"";$("dlgO").style.display=ro?"none":"";$("dlg").showModal()}
+function setVal(k,val){const e=$("in-"+k);if(e)e.value=val;if(isAuto()){S.lock[k]=val;redesign(0)}else{S.v[k]=val;render()}}
+
+/* ---------- events ---------- */
+$("inputs").addEventListener("input",e=>{const id=e.target.id;if(!id||!id.startsWith("in-"))return;const k=id.slice(3),x=parseFloat(e.target.value);const y=isFinite(x)?x:null;
+ if(k==="annex"){const o=S.v.rain;if([250,254,75].includes(o)){S.v.rain=y===1?75:250;$("in-rain").value=S.v.rain}}
+ if(isAuto()){if(ESS.includes(k))S.v[k]=y;else if(y===null)delete S.lock[k];else S.lock[k]=y;redesign();return}
+ S.v[k]=y;clearTimeout(render.h);render.h=setTimeout(render,150)});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.use){setVal(b.dataset.use,+b.dataset.val);toast("Applied "+b.dataset.val)}
+ else if(b.dataset.lv){S.lv=b.dataset.lv;render()}
+ else if(b.dataset.mode){if(S.mode!==b.dataset.mode){S.mode=b.dataset.mode;S.lock={};S.ringLock=false;$("inputs").innerHTML="";buildInputs();isAuto()?redesign(0):render()}}
+ else if(b.dataset.auto){delete S.lock[b.dataset.auto];redesign(0)}
+ else if(b.id==="autoAll"){S.lock={};S.ringLock=false;redesign(0)}
+ else if(b.dataset.delr!=null){S.rings.splice(+b.dataset.delr,1);ringCh()}
+ else if(b.id==="sugRing"){if(!R0)return;if(isAuto()){S.ringLock=false;redesign(0);return}const x=suggestRings(S.v);S.rings=x.rings;render();toast("Layout suggested: "+x.rule)}
+ else if(b.id==="addRing"){const last=S.rings[S.rings.length-1];S.rings.push([last?+last[0]+2000:2500,12]);ringCh()}});
+const ringCh=()=>{if(isAuto()){S.ringLock=true;redesign()}else render()};
+$("inputs").addEventListener("focusout",e=>{const k=(e.target.id||"").slice(3);if(isAuto()&&e.target.value===""&&k in DEF&&!ESS.includes(k)&&!(k in S.lock))e.target.value=S.v[k]??""});
+$("panel").addEventListener("input",e=>{const t=e.target;if(t.dataset.v3){V3[t.dataset.v3]=t.type==="checkbox"?(t.checked?1:0):+t.value;if(R0)$("v3").innerHTML=iso3D(R0.v,R0);return}if(t.dataset.info){S.info=S.info||{};S.info[t.dataset.info]=t.value;save();const p=$("repPrev");if(p&&R0)p.innerHTML=reportHTML(R0);return}if(t.dataset.ring==null)return;const x=parseFloat(t.value);S.rings[+t.dataset.ring][+t.dataset.c]=isFinite(x)?x:null;if(isAuto()){S.ringLock=true;redesign(700);return}clearTimeout(render.h);render.h=setTimeout(render,250)});
+$("bReset").addEventListener("click",()=>{S={v:{...DEF},rings:DEFR.map(r=>r.slice()),lv:S.lv,info:S.info||{},mode:"manual",lock:{},ringLock:false};$("inputs").innerHTML="";buildInputs();render();toast("PDF example loaded in Check my sizes")});
+const dl=(name,txt,type)=>{const u=URL.createObjectURL(new Blob([txt],{type}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+$("bSave").addEventListener("click",()=>{dl(`floating-roof-project-${stamp()}.json`,JSON.stringify({app:"floating-roof-designer",version:3,saved:new Date().toString(),inputs:S.v,rings:S.rings,mode:S.mode,lock:S.lock,ringLock:S.ringLock,info:S.info||{}},null,1),"application/json");toast("Project saved to Downloads")});
+const fname=()=>((S.info&&S.info.tag)||"floating-roof").replace(/[^A-Za-z0-9 ._-]+/g,"-")+`-calculation-${stamp()}`;
+const wordDl=()=>{if(!R0)return;dl(fname()+".doc",wordDoc(R0),"application/msword");toast("Word report saved to Downloads")};
+const doPrint=()=>{if(!R0)return;$("printAll").innerHTML=reportHTML(R0,{sketch:1});setTimeout(()=>window.print(),50)};
+$("bTxt").addEventListener("click",wordDl);
+$("bPrint").addEventListener("click",()=>doPrint());
+addEventListener("afterprint",()=>{$("printAll").innerHTML=""});
+$("bLoad").addEventListener("click",()=>openDlg("Open project","Choose a saved project .json file, or paste project text.",""));
+
+$("dlgC").addEventListener("click",()=>$("dlg").close());
+$("dlgF").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("dlgX").value=await f.text()});
+$("dlgO").addEventListener("click",()=>{try{const o=JSON.parse($("dlgX").value);if(!o.inputs)throw 0;S.v=mig(o.inputs);if(Array.isArray(o.rings))S.rings=o.rings;S.info=o.info||{};S.mode=o.mode==="auto"?"auto":"manual";S.lock=migL(o.lock);S.ringLock=!!o.ringLock;S.dsn=null;if(S.mode==="auto"&&o.inputs.wmar==null&&!("Wp" in S.lock&&"Wd" in S.lock)){S.lock.wmar=5;S.v.wmar=5}$("inputs").innerHTML="";buildInputs();render();$("dlg").close();toast("Project opened")}catch(x){$("dlgP").textContent="That text is not a project from this app."}});
+addEventListener("hashchange",render);
+document.addEventListener("click",e=>{if(e.target.id==="repPrint")doPrint();else if(e.target.id==="repWord")wordDl()});
+const start=d=>{if(d&&d.v){S={v:mig(d.v),rings:d.rings||S.rings,lv:d.lv||S.lv}}buildInputs();isAuto()&&!S.ran?redesign(0):render()};
+start(null);
+}
+</script>
+</body>
+</html>
